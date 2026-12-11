@@ -4,7 +4,7 @@ import {getDatabase} from 'firebase-admin/database';
 import {createHash,createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {cookies} from 'next/headers';
-import {emulator,liveReady} from './config';
+import {emulator,adminReady} from './config';
 const kdf=promisify(scrypt);
 export const cookie=()=>emulator()?'ls_session':'__Host-ls_session';
 export const lifetime=8*3600;
@@ -12,7 +12,7 @@ export class HttpError extends Error{
  constructor(public status:number,public code:string,message:string,public fields?:Record<string,string>,public retry?:number){super(message);}
 }
 export const unavailable=()=>new HttpError(503,'unavailable','Service momentanément indisponible. Veuillez réessayer.');
-export function db(){if(!liveReady())throw unavailable();
+export function db(){if(!adminReady())throw unavailable();
  const p=process.env;const app=getApps().length?getApp():initializeApp({projectId:p.FIREBASE_PROJECT_ID,databaseURL:p.FIREBASE_DATABASE_URL,...(emulator()?{}:{credential:cert({projectId:p.FIREBASE_PROJECT_ID!,clientEmail:p.FIREBASE_CLIENT_EMAIL!,privateKey:p.FIREBASE_PRIVATE_KEY!.replace(/\\n/g,'\n')})})});
  return getDatabase(app);
 }
