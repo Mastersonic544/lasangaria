@@ -1,4 +1,4 @@
-import {expect,test,type APIRequestContext} from '@playwright/test';
+import {expect,test,request as requestFactory,type APIRequestContext} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 import {day} from '../lib/booking';
 const origin='http://127.0.0.1:3000',h={origin};
@@ -60,4 +60,30 @@ test('public mobile booking from a different timezone and screenshots',async({pa
  await page.goto('/admin/reservations');await expect(page.getByText('Essai mobile',{exact:true})).toBeVisible();await page.screenshot({path:dir+'/admin-list.png',fullPage:true});
  await page.goto('/admin/planning');await page.getByLabel('Jour',{exact:true}).fill(tomorrow);await expect(page.locator('.bar').filter({hasText:'Essai mobile'})).toBeVisible();await page.screenshot({path:dir+'/admin-planning.png',fullPage:true});
  await page.goto('/admin/calendrier');await expect(page.locator('.calendar button').first()).toBeVisible();await expect(page.locator('.calendar').getByText('Essai mobile',{exact:false}).first()).toBeVisible();await page.screenshot({path:dir+'/admin-calendar.png',fullPage:true});
+});
+
+
+test('admin can rotate the access code and other sessions expire',async({page,request})=>{
+ const other=await requestFactory.newContext({baseURL:origin});
+ const loggedOut=await requestFactory.newContext({baseURL:origin});
+ const newCode='Test only: '+randomUUID();
+ try{
+  await login(other);
+  expect((await loggedOut.post('/api/admin/access-code',{headers:h,data:{currentCode:code(),newCode,confirmation:newCode}})).status()).toBe(401);
+  await page.goto('/admin/login');
+  await page.getByLabel('Code d’accès').fill(code());
+  await page.getByRole('button',{name:'Se connecter'}).click();
+  await page.getByRole('link',{name:'Paramètres'}).click();
+  await expect(page.getByRole('heading',{name:'Changer le code d’accès'})).toBeVisible();
+  expect((await page.request.post('/api/admin/access-code',{headers:h,data:{currentCode:'Code incorrect',newCode,confirmation:newCode}})).status()).toBe(422);
+  await page.getByLabel('Code actuel').fill(code());
+  await page.getByLabel('Nouveau code',{exact:true}).fill(newCode);
+  await page.getByLabel('Confirmer le nouveau code').fill(newCode);
+  await page.getByRole('button',{name:'Changer le code'}).click();
+  await expect(page.getByRole('status')).toContainText('Code modifié');
+  expect((await page.request.get('/api/admin/session')).status()).toBe(200);
+  expect((await other.get('/api/admin/session')).status()).toBe(401);
+  expect((await request.post('/api/admin/login',{headers:h,data:{code:code()}})).status()).toBe(401);
+  expect((await request.post('/api/admin/login',{headers:h,data:{code:newCode}})).status()).toBe(200);
+ }finally{await other.dispose();await loggedOut.dispose();}
 });

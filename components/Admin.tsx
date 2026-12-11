@@ -4,7 +4,7 @@ import {Challenge} from './Challenge';
 import {Fields} from './Booking';
 import {Audit,Booking,Form,day,initialForm,local,nextStatuses,overlaps,statuses,types} from '@/lib/booking';
 import './admin.css';
-const nav=[['/admin','Vue d’ensemble','▤'],['/admin/reservations','Réservations','≡'],['/admin/planning','Planning','◫'],['/admin/calendrier','Calendrier','▦'],['/admin/historique','Historique','◷']];
+const nav=[['/admin','Vue d’ensemble','▤'],['/admin/reservations','Réservations','≡'],['/admin/planning','Planning','◫'],['/admin/calendrier','Calendrier','▦'],['/admin/historique','Historique','◷'],['/admin/parametres','Paramètres','⚙']];
 const actions:Record<string,string>={created:'Demande reçue',manual_created:'Ajout manuel',confirmed:'Confirmation',declined:'Refus',cancelled:'Annulation',completed:'Clôture',pending:'Réouverture',archived:'Archivage',unarchived:'Désarchivage',edited:'Modification',overlap_override:'Chevauchement accepté'};
 class RequestError extends Error{constructor(public status:number,public code:string,message:string){super(message);}}
 async function api<T>(path:string,method='GET',body?:unknown):Promise<T>{
@@ -17,6 +17,30 @@ const active=(b:Booking)=>!b.archived&&!['declined','cancelled'].includes(b.stat
 const formFrom=(b:Booking):Form=>({eventType:b.eventType,eventTypeOther:b.eventTypeOther??'',date:local(b.startAt).toISODate()!,start:local(b.startAt).toFormat('HH:mm'),end:local(b.endAt).toFormat('HH:mm'),nextDay:!local(b.startAt).hasSame(local(b.endAt),'day'),city:b.city,venue:b.venue??'',guests:b.guests,customerNotes:b.customerNotes??'',name:b.name,phone:b.phone,email:b.email??''});
 export function Login(){const [code,S]=useState(''),[token,T]=useState(''),[cycle,C]=useState(0),[busy,B]=useState(false),[error,E]=useState('');
  return <main className="login-page"><div className="login-card"><img alt="La Sangria" src="/brand/logo.webp" width={155} height={69}/><p className="kicker">Espace gestion</p><h1>Connexion.</h1><p>Accédez au planning et aux demandes de réservation.</p><form onSubmit={async e=>{e.preventDefault();if(busy)return;B(true);E('');try{await api('login','POST',{code,token});location.assign('/admin');}catch(e){E(e instanceof RequestError&&e.status===429?'Trop de tentatives. Réessayez plus tard.':'Connexion impossible. Vérifiez votre code et réessayez.');}finally{B(false);T('');C(x=>x+1);}}}><label>Code d’accès<input type="password" autoComplete="current-password" value={code} onChange={e=>S(e.target.value)} maxLength={256} required/></label><Challenge action="login" setToken={T} cycle={cycle}/>{error&&<p className="error" role="alert">{error}</p>}<button className="btn" disabled={busy||!!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY&&!token}>{busy?'Connexion…':'Se connecter'} ↗</button></form></div></main>;
+}
+function AccessCodeSettings(){
+ const [currentCode,Current]=useState(''),[newCode,New]=useState(''),[confirmation,Confirm]=useState('');
+ const [pending,Pending]=useState(false),[error,Error]=useState(''),[done,Done]=useState(false);
+ const busy=useRef(false);
+ async function save(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();if(busy.current)return;Error('');Done(false);
+  if(newCode!==confirmation){Error('Les nouveaux codes ne correspondent pas.');return;}
+  busy.current=true;Pending(true);
+  try{await api('access-code','POST',{currentCode,newCode,confirmation});Current('');New('');Confirm('');Done(true);}
+  catch(e){if(e instanceof RequestError&&e.status===401){location.replace('/admin/login');return;}Error(e instanceof RequestError&&e.status!==503?e.message:'Impossible de confirmer la modification. Si vous avez été déconnecté, essayez le nouveau code.');}
+  finally{busy.current=false;Pending(false);}
+ }
+ return <section className="admin-section access-code">
+  <h2>Changer le code d’accès</h2><p>Cette modification déconnectera les autres appareils.</p>
+  <form className="access-code-form" onSubmit={save} autoComplete="on">
+   <label>Code actuel<input value={currentCode} onChange={e=>Current(e.target.value)} type="password" name="current-password" autoComplete="current-password" required maxLength={256}/></label>
+   <label>Nouveau code<input value={newCode} onChange={e=>New(e.target.value)} type="password" name="new-password" autoComplete="new-password" aria-describedby="access-code-hint" required minLength={14} maxLength={256}/></label>
+   <p id="access-code-hint" className="hint">Au moins 14 caractères. Une phrase facile à retenir fonctionne bien.</p>
+   <label>Confirmer le nouveau code<input value={confirmation} onChange={e=>Confirm(e.target.value)} type="password" name="confirm-password" autoComplete="new-password" required minLength={14} maxLength={256}/></label>
+   {error&&<p className="error" role="alert">{error}</p>}{done&&<p role="status">Code modifié. Les autres sessions ont été fermées.</p>}
+   <button className="btn" type="submit" disabled={pending}>{pending?'Enregistrement…':'Changer le code'}</button>
+  </form>
+ </section>;
 }
 type Overview={counts:{pending:number;today:number;week:number;confirmed:number};today:Booking[];upcoming:Booking[];recent:Audit[]};
 type Page<T>={rows:T[];nextCursor:string|null};
@@ -39,6 +63,7 @@ export function Admin({view}:{view:string}){
  if(view==='historique'&&activity)p.set('action',activity);
  return p.toString();},[view,selected,calendar,start,end,status,archive,sort,activity]);
  const fetchPage=useCallback(async(cursor?:string,allPages=false)=>{
+ if(view==='parametres'){await api('session');return;}
  const uri=query+(cursor?'&cursor='+encodeURIComponent(cursor):'');
  if(view==='overview'){Summary(await api<Overview>('overview'));return;}if(view==='historique'){const a=await api<Page<Audit>>('audit?'+uri);Events(prev=>cursor?[...prev,...a.rows]:a.rows);Cursor(a.nextCursor);return;}
  const a=await api<Page<Booking>>('bookings?'+uri);if(allPages&&a.nextCursor){let next:string|null=a.nextCursor;for(let i=0;next&&i<9;i++){const part:Page<Booking>=await api('bookings?'+query+'&cursor='+encodeURIComponent(next));a.rows.push(...part.rows);next=part.nextCursor;}a.nextCursor=next;}
@@ -70,7 +95,8 @@ export function Admin({view}:{view:string}){
  const plans=rows.filter(active).filter(b=>overlaps(b,{startAt:current.toMillis(),endAt:current.plus({days:1}).toMillis()}));
  const todayKey=today.toISODate();const agendaRows=rows.filter(active).filter(b=>overlaps(b,{startAt:current.toMillis(),endAt:current.plus({days:1}).toMillis()}));
  return <div className="admin-shell"><aside><a href="/admin" className="admin-brand"><img src="/brand/logo.webp" width={124} height={55} alt="La Sangria"/><small>ESPACE GESTION</small></a><nav>{nav.map(([href,label,icon])=><a key={href} aria-current={(view==='overview'?href==='/admin':href.endsWith('/'+view))?'page':undefined} href={href}><span aria-hidden="true">{icon}</span>{label}</a>)}</nav><button className="logout" onClick={async()=>{try{await api('logout','POST',{});location.replace('/admin/login');}catch(e){if(!expire(e))N('Déconnexion impossible. Réessayez.');}}}>Déconnexion</button></aside>
- <main className="admin-main"><header className="admin-head"><div><p className="kicker">La Sangria / Gestion</p><h1>{nav.find(([h])=>view==='overview'?h==='/admin':h.endsWith('/'+view))?.[1]}</h1><p>{updated?'Dernière mise à jour : '+updated+' · Heure de Tunis':initial?'Chargement…':'Heure de Tunis'}</p></div><button className="btn" onClick={add}>+ Nouvelle demande</button></header>{note&&<p className="error" role="alert">{note}</p>}
+ <main className="admin-main"><header className="admin-head"><div><p className="kicker">La Sangria / Gestion</p><h1>{nav.find(([h])=>view==='overview'?h==='/admin':h.endsWith('/'+view))?.[1]}</h1>{view!=='parametres'&&<p>{updated?'Dernière mise à jour : '+updated+' · Heure de Tunis':initial?'Chargement…':'Heure de Tunis'}</p>}</div>{view!=='parametres'&&<button className="btn" onClick={add}>+ Nouvelle demande</button>}</header>{note&&<p className="error" role="alert">{note}</p>}
+ {view==='parametres'&&<AccessCodeSettings/>}
  {view==='overview'&&summary&&<><div className="metrics">{[['En attente',summary.counts.pending],['Aujourd’hui',summary.counts.today],['À venir, 7 jours',summary.counts.week],['Confirmées ce mois',summary.counts.confirmed]].map(([label,v])=><div key={label}><span>{label}</span><strong>{v}</strong></div>)}</div><section className="admin-section"><h2>Agenda du jour</h2><Rows rows={summary.today} open={open}/></section><section className="admin-section"><h2>Les sept prochains jours</h2><Rows rows={summary.upcoming} open={open}/></section><section className="admin-section"><h2>Activité récente</h2><History rows={summary.recent}/></section></>}
  {['reservations','historique'].includes(view)&&<><div className="filters"><label>Du<input type="date" value={start} onChange={e=>Start(e.target.value)}/></label><label>Au (exclu)<input type="date" value={end} onChange={e=>End(e.target.value)}/></label>
  {view==='reservations'?<><label>Statut<select value={status} onChange={e=>Status(e.target.value)}><option value="">Tous</option>{Object.entries(statuses).map(([s,l])=><option key={s} value={s}>{l}</option>)}</select></label><label>Trier par<select value={sort} onChange={e=>Sort(e.target.value)}><option value="startAt">Date d’événement</option><option value="createdAt">Date de réception</option></select></label><label>Recherche<input placeholder="Nom, téléphone ou référence" value={filter} onChange={e=>F(e.target.value)}/></label><label className="check"><input type="checkbox" checked={archive} onChange={e=>Archive(e.target.checked)}/> Inclure les archives</label></>:<label>Action<select value={activity} onChange={e=>Activity(e.target.value)}><option value="">Toutes</option>{Object.entries(actions).map(([s,l])=><option key={s} value={s}>{l}</option>)}</select></label>}</div>
