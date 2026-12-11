@@ -3,3 +3,12 @@
 @media(max-width:700px){.admin-shell{display:block}.admin-shell aside{height:auto;position:static;padding:9px;display:block;border-bottom:1px solid #d9e1eb}.admin-brand{display:inline-flex;align-items:center;padding:0 0 5px;gap:10px}.admin-brand img{width:83px}.logout{float:right;min-height:39px;font-size:11px}.admin-shell nav{display:flex;overflow:auto;clear:both;padding:4px 0}.admin-shell nav a{min-height:42px;font-size:12px;padding:7px;gap:4px}.admin-shell nav a span{font-size:14px}.admin-main{padding:14px}.admin-head{align-items:start}.admin-head>.btn{font-size:11px;min-height:44px;padding:7px}.admin-section{padding:10px}.metrics>div{padding:10px}.bookrow{font-size:12px;grid-template-columns:1fr 1fr;gap:3px 6px}.bookrow .badge{grid-column:1/-1}.history li{grid-template-columns:1fr 1fr;font-size:11px}.history li span{grid-column:1/-1}.calendar:not(.show-grid){display:none}.calendar button{min-height:50px;padding:2px}.calendar small{font-size:9px}}
 
 .access-code{max-width:38rem}.access-code-form{display:grid;gap:1rem;margin-top:1.25rem}.access-code-form label{display:grid;gap:.38rem}.access-code-form .hint{margin:-.6rem 0 0}.access-code-form .btn{justify-self:start}
+
+.booking-card{min-width:0;border:1px solid var(--line, #cbb9a9);border-radius:14px;overflow:hidden}
+.booking-card .bookrow{border:0;border-radius:0;width:100%;min-width:0}
+.booking-quick{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;padding:.55rem .8rem;border-top:1px solid var(--line, #cbb9a9)}
+.booking-quick :is(a,button){font:inherit;font-size:.86rem;font-weight:650;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:.3rem .8rem;border-radius:99px;text-decoration:none;background:transparent;color:inherit;border:1px solid currentColor}
+.booking-quick .quick-accept{background:#244638;border-color:#244638;color:#fff}
+.booking-quick .quick-refuse{color:#913a34}
+.booking-quick button:disabled{opacity:.55;cursor:wait}
+.quick-feedback{padding:.6rem .9rem;margin:.5rem 0;border-inline-start:3px solid #42725e}

@@ -63,6 +63,48 @@ test('public mobile booking from a different timezone and screenshots',async({pa
 });
 
 
+test('pending requests can be confirmed and refused from the dashboard',async({page,request})=>{
+ const accept=payload('Rendez-vous à confirmer','08:00','09:00');
+ const reject=payload('Rendez-vous à refuser','07:00','08:00');
+ for(const data of [accept,reject])expect((await request.post('/api/bookings',{headers:h,data})).status()).toBe(201);
+ await login(request);
+ const session=await request.storageState();
+ await page.context().addCookies(session.cookies);
+ await page.goto('/admin');
+ const pending=page.locator('section').filter({has:page.getByRole('heading',{name:'Demandes en attente',exact:true})});
+ page.on('dialog',dialog=>dialog.accept());
+ for(const [data,label,status] of [[accept,'Confirmer','confirmed'],[reject,'Refuser','declined']] as const){
+  const row=pending.locator('.booking-card').filter({hasText:data.name});
+  await expect(row.getByRole('link',{name:'Appeler'})).toHaveAttribute('href','tel:+21620000000');
+  await row.getByRole('button',{name:label,exact:true}).click();
+  await expect(row).toHaveCount(0);
+  const detail=await request.get('/api/admin/bookings/'+data.idempotencyKey);
+  expect((await detail.json()).data.booking.status).toBe(status);
+ }
+ expect((await request.post('/api/bookings',{headers:h,data:payload('Créneau libéré','07:00','08:00')})).status()).toBe(201);
+ expect((await request.post('/api/bookings',{headers:h,data:payload('Créneau bloqué','08:00','09:00')})).status()).toBe(409);
+});
+
+test('photo carousel and films are usable on a narrow screen',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/');
+ await page.locator('#galerie').scrollIntoViewIfNeeded();
+ const gallery=page.getByRole('region',{name:'Galerie de cocktails'});
+ await expect(gallery.getByRole('button',{name:'Image précédente'})).toBeDisabled();
+ await gallery.getByRole('button',{name:'Image suivante'}).click();
+ await expect(gallery.getByRole('button',{name:'Image précédente'})).toBeEnabled();
+ await gallery.locator('.rail > button').first().click();
+ await expect(page.getByRole('dialog',{name:'Galerie agrandie'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ const films=page.locator('#films');
+ await films.scrollIntoViewIfNeeded();
+ await expect(films.locator('video')).toHaveCount(0);
+ await films.getByRole('button',{name:/Le bar en couleurs/}).click();
+ await films.getByRole('button',{name:'Lire Le bar en couleurs'}).click();
+ await expect(films.locator('video')).toHaveAttribute('src','/media/films/service-couleurs.mp4');
+ await expect.poll(()=>films.locator('video').evaluate((el:HTMLVideoElement)=>el.readyState)).toBeGreaterThanOrEqual(2);
+});
+
 test('admin can rotate the access code and other sessions expire',async({page,request})=>{
  const other=await requestFactory.newContext({baseURL:origin});
  const loggedOut=await requestFactory.newContext({baseURL:origin});

@@ -1,5 +1,5 @@
 import {BookingDialog} from '@/components/BookingDialog';
-import {Gallery,Photo,Film,Reveal,Asset} from '@/components/Media';
+import {Gallery,Photo,Films,Reveal,Asset} from '@/components/Media';
 import {emulator,liveReady} from '@/lib/config';
 import data from '@/content/media.json';
 const logo='/brand/logo.webp', insta='https://www.instagram.com/lasangriaa.tn';
@@ -16,9 +16,9 @@ export default function Home(){
  <figcaption>{hero?hero.title:emulator()?'Visuel de marque · aperçu local':'La Sangria · Bar mobile'}</figcaption></figure></section>
  <div className="ticker"><span>La Sangria</span><span aria-hidden="true">·</span><span>Bar mobile</span><span aria-hidden="true">·</span><span>Cocktails sans alcool</span></div>
  <section className="wrap panel concept" id="experience"><div><p className="kicker">01 / Le concept</p><h2>Votre événement,<br/><em>notre bar.</em></h2></div><div><p>La Sangria se déplace sur le lieu de votre événement pour créer un espace de dégustation et de partage.</p><p>Vous nous parlez de l’occasion et du lieu. Nous échangeons avec vous sur la mise en place du bar et les disponibilités.</p>{stand&&<figure><Photo asset={stand}/><figcaption>{stand.title}</figcaption></figure>}</div></section>
- <Gallery photos={images.filter(x=>x.role!=='detail')}/>{films[0]&&<Film asset={films[0]} index={0}/>}
+ <Gallery photos={images.filter(x=>x.role!=='detail')}/><Films films={films}/>
  <section className="occasion" id="evenements"><div className="wrap panel"><p className="kicker">03 / Événements</p><div className="occasion-grid"><h2>Chaque occasion mérite<br/><em>sa touche de fraîcheur.</em></h2><div><p>Parlez-nous de votre événement, du nombre d’invités et du lieu. Nous verrons ensemble comment y installer le bar.</p>{cta('Organisons votre événement')}</div></div></div></section>
- {films.slice(1).map((f,i)=><Film key={f.id} asset={f} index={i+1}/>)}
+ 
  <section className="wrap panel how"><p className="kicker">04 / La réservation</p><h2>Comment ça se passe ?</h2><ol>{[['Décrivez votre événement','Indiquez la date, le lieu et les horaires envisagés.'],['Échangeons sur vos besoins','Nous vous recontactons pour discuter des détails et confirmer les disponibilités.'],['Retrouvons-nous sur place','Une fois la réservation confirmée, le bar vient à votre événement.']].map(([h,d],i)=><li key={h}><span>0{i+1}</span><h3>{h}</h3><p>{d}</p></li>)}</ol></section>
  <section id="contact" className="end"><div className="wrap panel"><p className="kicker">05 / Contact</p><h2>Parlons de votre<br/><em>prochain événement.</em></h2><div>{cta('Demander une réservation')}<a className="under" href="tel:+21644380201">+216 44 380 201</a></div></div></section></main>
  <footer className="wrap footer"><img src={logo} alt="La Sangria" width={145} height={64}/><p>Bar à cocktails sans alcool<br/>pour vos événements.</p><div><a href={insta} target="_blank" rel="noreferrer">Instagram ↗</a><a href="/confidentialite">Confidentialité</a></div></footer></>;

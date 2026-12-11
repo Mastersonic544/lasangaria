@@ -111,5 +111,6 @@ export async function overview(p:URLSearchParams){
  const window=(a:number,b:number)=>active.filter(x=>overlaps(x,{startAt:a,endAt:b}));
  const today=window(base.toMillis(),base.plus({days:1}).toMillis()),week=window(base.toMillis(),end.toMillis());
  const confirmed=active.filter(x=>x.status==='confirmed'&&local(x.startAt).hasSame(month,'month')).length;
- return {counts:{pending:Object.values(pending.val()??{}).filter(x=>!(x as RecordBooking).archived).length,today:today.length,week:week.length,confirmed},today:today.slice(0,30),upcoming:week.slice(0,30),recent:log.rows.slice(-8).reverse()};
+ const pendingRows=Object.entries(pending.val()??{}).map(([id,row])=>dto(id,row as RecordBooking)).filter(x=>!x.archived).sort((a,b)=>a.startAt-b.startAt||a.id.localeCompare(b.id));
+ return {pending:pendingRows.slice(0,30),counts:{pending:pendingRows.length,today:today.length,week:week.length,confirmed},today:today.slice(0,30),upcoming:week.slice(0,30),recent:log.rows.slice(-8).reverse()};
 }

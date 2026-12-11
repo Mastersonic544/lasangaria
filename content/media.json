@@ -304,5 +304,74 @@
         "bytes": 48182
       }
     ]
+  },
+  {
+    "id": "cocktail-azur",
+    "type": "video",
+    "approved": true,
+    "role": "film",
+    "title": "Bleu azur",
+    "description": "Un cocktail bleu vif, rehaussé de fruits frais.",
+    "alt": "Un cocktail bleu vif, rehaussé de fruits frais.",
+    "variants": [
+      {
+        "path": "/media/films/cocktail-azur.mp4",
+        "width": 432,
+        "height": 774,
+        "bytes": 180175
+      }
+    ],
+    "poster": {
+      "path": "/media/films/cocktail-azur.webp",
+      "width": 432,
+      "height": 774,
+      "bytes": 13546
+    }
+  },
+  {
+    "id": "service-couleurs",
+    "type": "video",
+    "approved": true,
+    "role": "film",
+    "title": "Le bar en couleurs",
+    "description": "Les verres se succèdent sur le comptoir du bar mobile.",
+    "alt": "Les verres se succèdent sur le comptoir du bar mobile.",
+    "variants": [
+      {
+        "path": "/media/films/service-couleurs.mp4",
+        "width": 432,
+        "height": 642,
+        "bytes": 368430
+      }
+    ],
+    "poster": {
+      "path": "/media/films/service-couleurs.webp",
+      "width": 432,
+      "height": 642,
+      "bytes": 16348
+    }
+  },
+  {
+    "id": "details-du-bar",
+    "type": "video",
+    "approved": true,
+    "role": "film",
+    "title": "Les détails du bar",
+    "description": "Un plan rapproché sur les verres et leurs garnitures.",
+    "alt": "Un plan rapproché sur les verres et leurs garnitures.",
+    "variants": [
+      {
+        "path": "/media/films/details-du-bar.mp4",
+        "width": 432,
+        "height": 774,
+        "bytes": 158241
+      }
+    ],
+    "poster": {
+      "path": "/media/films/details-du-bar.webp",
+      "width": 432,
+      "height": 774,
+      "bytes": 27838
+    }
   }
 ]
