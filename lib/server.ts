@@ -5,6 +5,7 @@ import {createHash,createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:cry
 import {promisify} from 'node:util';
 import {cookies} from 'next/headers';
 import {emulator,adminReady} from './config';
+import {allowsOrigin} from './site';
 const kdf=promisify(scrypt);
 export const cookie=()=>emulator()?'ls_session':'__Host-ls_session';
 export const lifetime=8*3600;
@@ -21,8 +22,9 @@ export function keyed(scope:'SESSION'|'BOOKING'|'RATE_LIMIT',value:string){
  return createHmac('sha256',key).update(value).digest('hex');
 }
 export function guardOrigin(req:Request){
- const origin=process.env.APP_ORIGIN;
- if(!origin||req.headers.get('origin')!==origin||req.headers.get('sec-fetch-site')==='cross-site')throw new HttpError(403,'origin','Requête non autorisée.');
+ const origin=req.headers.get('origin');
+ if(!origin||!allowsOrigin(origin)||req.headers.get('sec-fetch-site')==='cross-site')throw new HttpError(403,'origin','Requête non autorisée.');
+ return origin;
 }
 export async function body(req:Request){
  if(!/^application\/json(?:;|$)/i.test(req.headers.get('content-type')??''))throw new HttpError(400,'json','Format JSON requis.');
@@ -41,11 +43,11 @@ export async function limit(req:Request,kind:'login'|'booking'|'access-code'){
  const x=await ref.transaction(v=>!v||v.expiresAt<=now?{count:1,expiresAt:now+span}:v.count>=max?undefined:{...v,count:v.count+1},undefined,false);
  if(!x.committed)throw new HttpError(429,'rate','Trop de tentatives. Réessayez dans quelques minutes.',undefined,Math.ceil(span/1000));}
 }
-export async function challenge(token:string|undefined,action:string){
+export async function challenge(token:string|undefined,action:string,origin:string){
  if(emulator())return;
- if(!token||!process.env.TURNSTILE_SECRET_KEY||!process.env.APP_ORIGIN)throw new HttpError(422,'challenge','Veuillez terminer la vérification.');
+ if(!token||!process.env.TURNSTILE_SECRET_KEY)throw new HttpError(422,'challenge','Veuillez terminer la vérification.');
  let result;try{const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:process.env.TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(6000),cache:'no-store'});if(!res.ok)throw Error();result=await res.json();}catch{throw unavailable();}
- if(!result.success||result.hostname!==new URL(process.env.APP_ORIGIN).hostname||result.action!==action)throw new HttpError(422,'challenge','Vérification expirée. Veuillez réessayer.');
+ if(!result.success||result.hostname!==new URL(origin).hostname||result.action!==action)throw new HttpError(422,'challenge','Vérification expirée. Veuillez réessayer.');
 }
 type Credential={generation:string;version:string;hash:string};
 type AdminSession={digest:string;expiresAt:number;version:string};

@@ -1,2 +1,3 @@
 import type {MetadataRoute} from 'next';
-export default function robots():MetadataRoute.Robots{return {rules:{userAgent:'*',allow:'/',disallow:['/admin','/api']},...(process.env.PUBLIC_SITE_URL?{sitemap:new URL('/sitemap.xml',process.env.PUBLIC_SITE_URL).toString()}:{})};}
+import {siteURL} from '@/lib/site';
+export default function robots():MetadataRoute.Robots{const site=siteURL();return {rules:{userAgent:'*',allow:'/',disallow:['/admin','/api']},...(site?{sitemap:new URL('/sitemap.xml',site).toString()}:{})};}
