@@ -5,7 +5,7 @@ import {Booking,Form,Audit,day,local,interval,zone,overlaps,nextStatuses,statusK
 import type {z} from 'zod';
 type RecordBooking=Omit<Booking,'id'>&{requestHash:string};
 type Operation={id:string;hash:string;version:number};
-type Store={bookings?:Record<string,RecordBooking>;audit?:Record<string,Audit>;mutations?:Record<string,Operation>;settings?:{capacity?:number;setupMinutes?:number;tearDownMinutes?:number}};
+type Store={bookings?:Record<string,RecordBooking>;audit?:Record<string,Audit>;mutations?:Record<string,Operation>;settings?:{setupMinutes?:number;tearDownMinutes?:number}};
 type Create=Form&{idempotencyKey:string;privacyNoticeVersion:string};
 const missing=()=>new HttpError(404,'not_found','Réservation introuvable.');
 function dto(id:string,row:RecordBooking):Booking{const {requestHash,...safe}=row;void requestHash;return {id,...safe};}
@@ -14,20 +14,31 @@ function values(v:Form, future:boolean){
  if(v.eventType==='other'&&!v.eventTypeOther)throw new HttpError(422,'validation','Précisez le type.',{eventTypeOther:'Type requis.'});
  return {eventType:v.eventType,...(v.eventType==='other'&&v.eventTypeOther?{eventTypeOther:v.eventTypeOther}:{}),city:v.city,...(v.venue?{venue:v.venue}:{}),...(v.guests?{guests:v.guests}:{}),...(v.customerNotes?{customerNotes:v.customerNotes}:{}),name:v.name,phone:v.phone,...(v.email?{email:v.email}:{}),...window,timezone:zone};
 }
+const occupies=(b:Pick<RecordBooking,'status'|'archived'>)=>b.status==='confirmed'||(b.status==='pending'&&!b.archived);
+function slotTaken(s:Store,window:{startAt:number;endAt:number},id:string){
+ const before=(s.settings?.setupMinutes??0)*60000,after=(s.settings?.tearDownMinutes??0)*60000;
+ const buffered=(b:{startAt:number;endAt:number})=>({startAt:b.startAt-before,endAt:b.endAt+after});
+ const requested=buffered(window);
+ return Object.entries(s.bookings??{}).some(([key,b])=>key!==id&&occupies(b)&&overlaps(requested,buffered(b)));
+}
 export async function create(input:Create,source:Booking['source']){
  const now=Date.now(),id=input.idempotencyKey,normalized=values(input,false),privacyNoticeVersion=input.privacyNoticeVersion;
  const requestHash=keyed('BOOKING',JSON.stringify({source,privacyNoticeVersion,...normalized}));
  const ref=db().ref('operations'),eid=randomUUID();
  for(let attempt=0;attempt<3;attempt++){
  const reference='LS-'+randomBytes(6).toString('hex').toUpperCase();
+ let conflict=false;
  const result=await ref.transaction((s:Store|null)=>{
+ conflict=false;
  const x=s??{};if(x.bookings?.[id]||Object.values(x.bookings??{}).some(b=>b.reference===reference)||(source==='website'&&normalized.startAt<=now))return;
+ if(slotTaken(x,normalized,id)){conflict=true;return;}
  const row:RecordBooking={...normalized,reference,requestHash,source,status:'pending',version:1,archived:false,privacyNoticeVersion,createdAt:now,updatedAt:now};
  return {...x,bookings:{...x.bookings,[id]:row},audit:{...x.audit,[eid]:{bookingId:id,action:source==='website'?'created':'manual_created',actor:source==='website'?'visitor':'owner',at:now,toStatus:'pending',version:1}}};
  },undefined,false);
  if(result.committed)return {created:true,reference};
  const existing=(await ref.child('bookings/'+id).get()).val() as RecordBooking|null;
  if(existing){if(existing.requestHash!==requestHash)throw new HttpError(409,'duplicate','Cette demande correspond à une autre version.');return {created:false,reference:existing.reference};}
+ if(conflict)throw new HttpError(409,'overlap','Ce créneau vient d’être pris. Choisissez un autre horaire. Vos autres informations sont conservées.');
  if(source==='website'&&normalized.startAt<=now)throw new HttpError(422,'past','Choisissez une date et une heure futures.',{date:'L’événement doit être dans le futur.'});
  }
  throw unavailable();
@@ -57,19 +68,9 @@ export async function patch(id:string,input:z.infer<typeof updateInput>){
  b.archived=input.archived??b.archived;b.status=target;
  const changed=Object.keys(b).filter(k=>b[k as keyof RecordBooking]!==current[k as keyof RecordBooking]);
  const stateChange=changed.some(k=>['startAt','endAt','status','archived'].includes(k));
- let excess=false;
- if(stateChange&&b.status==='confirmed'&&!b.archived){
- const before=(s.settings?.setupMinutes??0)*60000,after=(s.settings?.tearDownMinutes??0)*60000;
- const buffered=(b:{startAt:number;endAt:number})=>({startAt:b.startAt-before,endAt:b.endAt+after});
- const window=buffered(b),other=Object.entries(s.bookings??{}).filter(([key,v])=>key!==id&&v.status==='confirmed'&&!v.archived&&overlaps(window,buffered(v)));
- if(other.length&&s.settings?.capacity){
-  const points=other.flatMap(([,v])=>{const o=buffered(v);return [[Math.max(window.startAt,o.startAt),1],[Math.min(window.endAt,o.endAt),-1]];}).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);let used=1,peak=1;for(const [,step] of points){used+=step;peak=Math.max(peak,used);}
-  excess=peak>s.settings.capacity;
- }else if(other.length)excess=true;
- if(excess&&!input.overrideReason)return reject(409,'overlap','Chevauchement de réservations confirmées. Vérifiez les ressources et indiquez un motif pour continuer.');
- }
+ if(stateChange&&occupies(b)&&slotTaken(s,b,id))return reject(409,'overlap','Ce créneau est déjà occupé. Choisissez un autre horaire.');
  b.version++;b.updatedAt=now;
- const action=excess?'overlap_override':b.archived!==current.archived?(b.archived?'archived':'unarchived'):target!==current.status?target:'edited';
+ const action=b.archived!==current.archived?(b.archived?'archived':'unarchived'):target!==current.status?target:'edited';
  return {...s,bookings:{...s.bookings,[id]:b},mutations:{...s.mutations,[input.operationId]:{id,hash,version:b.version}},audit:{...s.audit,[input.operationId]:{bookingId:id,action,actor:'owner',at:now,fromStatus:current.status,toStatus:target,version:b.version,fields:changed,...(input.overrideReason?{override:true}:{})}}};
  },undefined,false);
  if(result.committed){const final=result.snapshot.child('bookings/'+id);if(!final.exists())throw missing();return dto(id,final.val());}

@@ -23,15 +23,27 @@ test('public request survives retry; admin state and audit persist',async({reque
  const change1=await request.patch(route,{headers:h,data:change});expect(change1.status()).toBe(200);expect((await change1.json()).data.version).toBe(2);
  expect((await request.patch(route,{headers:h,data:change})).status()).toBe(200);
  expect((await request.patch(route,{headers:h,data:{...change,operationId:randomUUID()}})).status()).toBe(409);
- for(const [start,end,name] of [['19:30','20:00','Test chevauchement'],['20:30','21:00','Test limite contiguë']]){
- const val={...payload(name,start,end),source:'phone'};expect((await request.post('/api/admin/bookings',{headers:h,data:val})).status()).toBe(201);
- const route2='/api/admin/bookings/'+val.idempotencyKey, attempt={status:'confirmed',expectedVersion:1,operationId:randomUUID()};
- const isConflict=start==='19:30'; expect((await request.patch(route2,{headers:h,data:attempt})).status()).toBe(isConflict?409:200);
- if(isConflict){expect((await request.patch(route2,{headers:h,data:{...attempt,overrideReason:'Deux équipes de démonstration'}})).status()).toBe(200);const row=(await (await request.get(route2)).json()).data;expect(row.history.some((a:{action:string})=>a.action==='overlap_override')).toBe(true);}
- }
+ const overlap={...payload('Test chevauchement','19:30','20:00'),source:'phone'};
+ const conflict=await request.post('/api/admin/bookings',{headers:h,data:overlap});expect(conflict.status()).toBe(409);
+ const adjacent={...payload('Test limite contiguë','20:30','21:00'),source:'phone'};
+ expect((await request.post('/api/admin/bookings',{headers:h,data:adjacent})).status()).toBe(201);
+ const adjacentRoute='/api/admin/bookings/'+adjacent.idempotencyKey;
+ expect((await request.patch(adjacentRoute,{headers:h,data:{status:'confirmed',expectedVersion:1,operationId:randomUUID()}})).status()).toBe(200);
+ const {idempotencyKey:_id,privacyNoticeVersion:_version,acknowledged:_ack,...reschedule}=payload('Horaire modifié','19:30','20:00');void [_id,_version,_ack];
+ expect((await request.patch(adjacentRoute,{headers:h,data:{expectedVersion:2,operationId:randomUUID(),details:reschedule,overrideReason:'Ne contourne pas le chevauchement'}})).status()).toBe(409);
  expect((await request.patch(route,{headers:h,data:{expectedVersion:2,operationId:randomUUID(),status:'completed'}})).status()).toBe(200);
  expect((await request.post('/api/admin/logout',{headers:h,data:{}})).status()).toBe(200);
  expect((await request.get(route)).status()).toBe(401);
+});
+test('simultaneous customers cannot hold the same slot, and declining releases it',async({request})=>{
+ const a=payload('Premier client','12:00','14:00'),b=payload('Deuxième client','13:00','15:00');
+ const outcomes=await Promise.all([a,b].map(data=>request.post('/api/bookings',{headers:h,data})));
+ expect(outcomes.map(r=>r.status()).sort()).toEqual([201,409]);
+ const winner=outcomes[0].status()===201?a:b,loser=winner===a?b:a;
+ const rejected=outcomes.find(r=>r.status()===409)!;expect((await rejected.json()).error.code).toBe('overlap');
+ await login(request);
+ expect((await request.patch('/api/admin/bookings/'+winner.idempotencyKey,{headers:h,data:{expectedVersion:1,operationId:randomUUID(),status:'declined'}})).status()).toBe(200);
+ expect((await request.post('/api/bookings',{headers:h,data:loser})).status()).toBe(201);
 });
 test('public mobile booking from a different timezone and screenshots',async({page})=>{
  const dir=process.env.SCREENSHOT_DIR??'/tmp/lasangria-screens';

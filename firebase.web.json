@@ -1,0 +1,9 @@
+{
+  "apiKey": "AIzaSyAGJOsemTFXgnwqv194dakHhrQqs5h7KSE",
+  "authDomain": "la-sangria.firebaseapp.com",
+  "databaseURL": "https://la-sangria-default-rtdb.europe-west1.firebasedatabase.app",
+  "projectId": "la-sangria",
+  "storageBucket": "la-sangria.firebasestorage.app",
+  "messagingSenderId": "901180550691",
+  "appId": "1:901180550691:web:643673b2eab25cc5d24b96"
+}
