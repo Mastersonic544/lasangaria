@@ -1,7 +1,7 @@
 import 'server-only';
 import {cert,getApp,getApps,initializeApp} from 'firebase-admin/app';
 import {getDatabase} from 'firebase-admin/database';
-import {createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
+import {createHash,createHmac,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {cookies} from 'next/headers';
 import {emulator,liveReady} from './config';
@@ -57,7 +57,11 @@ function resolveCredential(row:Credential|null):Credential {
  if(!/^[a-f0-9]{64}$/.test(row.version)||!row.hash)throw unavailable();
  return row;
 }
-const credentialRef=()=>db().ref('adminCredential');
+const credentialRef=()=>{
+ const generation=process.env.ADMIN_CREDENTIAL_VERSION;
+ if(!generation)throw unavailable();
+ return db().ref('adminCredentials/'+createHash('sha256').update(generation).digest('hex'));
+};
 async function readCredential(){return resolveCredential((await credentialRef().get()).val());}
 async function matchesCode(code:string,hash:string){
  if(code.length<1||code.length>256||(!emulator()&&code.length<14))return false;
@@ -68,7 +72,14 @@ async function matchesCode(code:string,hash:string){
 }
 export async function verifyAdminCode(code:string){
  const credential=await readCredential();
- return await matchesCode(code,credential.hash)?credential.version:null;
+ if(!await matchesCode(code,credential.hash))return null;
+ if(credential.version!==credential.generation)return credential.version;
+ // Only a correct bootstrap code can initialize this generation. If a
+ // concurrent sign-in or rotation wins the transaction, read the winner.
+ const initial={...credential,version:randomBytes(32).toString('hex')};
+ const result=await credentialRef().transaction(row=>row?.generation===credential.generation?undefined:initial,undefined,false);
+ const current=result.committed?resolveCredential(result.snapshot.val()):await readCredential();
+ return current.generation===credential.generation&&current.hash===credential.hash&&current.version!==current.generation?current.version:null;
 }
 export async function session():Promise<AdminSession|null>{
  const token=(await cookies()).get(cookie())?.value;
