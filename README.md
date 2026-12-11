@@ -1,3 +1,25 @@
 # La Sangria
 
-French-first website and private booking dashboard for a mobile alcohol-free cocktail bar.
+French-first website and private booking workspace for a mobile alcohol-free cocktail bar. Next.js App Router and Firebase Realtime Database. The project deliberately does not book availability or take payments automatically.
+
+## Local setup
+
+1. Install Node 22 and Java 21+ and run npm ci.
+2. Choose a disposable local value for DEMO_ADMIN_CODE in your shell, then run node scripts/local-env.mjs once. This creates the ignored .env.local with hashes and random local keys. Never reuse the local code in staging or production.
+3. Run npx firebase emulators:start --only database --project demo-lasangria and npm run dev in separate terminals on the same computer. Open http://127.0.0.1:3000 and http://127.0.0.1:3000/admin/login. Keep the emulator bound to loopback.
+4. Run npm run lint, npm run typecheck and npm test. For the browser suite, run npx playwright install chromium and, with the app and emulator running, npm run e2e using the same local DEMO_ADMIN_CODE. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE if using an existing browser, and SCREENSHOT_DIR for rendered captures. Use a fresh emulator for repeatable fixtures.
+
+All test names, phone numbers and events are synthetic. The emulator is disposable. No scripts put test data into production. For a production build run npm run build then npm run start.
+
+## Content and media
+
+Keep unapproved originals out of Git. Run python scripts/prepare_media.py --input /path/to/assets --output /path/to/processed with Pillow, FFmpeg and ffprobe installed. Review each derivative for consent, music rights, image quality, alt text, and French copy. Add approved derivatives to public/media and curate content/media.json. Each entry has id, type, approved, role (hero, stand, or gallery), title, description, alt and variants (path, width, height, bytes). Videos have a poster with the same variant fields. Use same-origin absolute paths such as /media/images/… and photo variant sizes in ascending order. Optional focal is a CSS object-position. The app omits empty photo and film sections; it never substitutes unrelated event imagery.
+
+## Production gates
+
+- Review actual approved media, capacity and coverage. The source snapshot contains the supplied logo and selected product photography. Event footage remains excluded until identifiable guests and soundtrack rights are cleared. Do not claim sample visuals are client imagery.
+- Establish the correct locked Firebase project/region and fully separate preview database. Deploy database.rules.json only to the explicitly verified target project. Provision server-only minimum access credentials; never collect real customer data in a preview or share secrets in chat.
+- Use an existing authorized commercial Vercel team. Configure separate Firebase/Admin/Turnstile environment values from .env.example. Set APP_ORIGIN to the exact origin (HTTPS, without trailing slash), and use the verified final PUBLIC_SITE_URL. Use a protected preview first and restrict Turnstile hostnames accordingly. Production sessions use an eight-hour server-side token with HttpOnly, Secure and SameSite cookies. Rotate ADMIN_CREDENTIAL_VERSION and clear old authSessions when changing the owner code. Generate strong secrets separately, and set only the scrypt hash in ADMIN_CODE_HASH.
+- The current privacy page is a draft. Verify controller/contact, legal obligations, retention, processors, transfers, and owner handling of access/export/deletion, then replace the draft notice in app/confidentialite/page.tsx. Set PRIVACY_APPROVED and MEDIA_APPROVED only after the owner approves. Public intake and the private API fail closed until the required settings are present.
+- Audit lifecycle: only owner-admin server endpoints write bookings; audit rows are immutable from the UI, contain no contact values, and are created with each mutation. Periodically remove expired sessions and rate buckets in the authorized Firebase console or via an approved cleanup job. Use a synthetic production smoke test only with explicit owner consent; archive it after testing and exclude it from customer reporting.
+- The RTDB parent transaction serializes schedule mutations for this small-business workload; review scaling and contention before increasing throughput. Confirmed overlaps require a reason under the default unknown-capacity configuration. If capacity is set in the DB, overrides apply only when simultaneous confirmed bookings exceed that capacity. Settings are operator-managed, not exposed as an admin write UI.

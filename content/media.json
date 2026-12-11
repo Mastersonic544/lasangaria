@@ -1,0 +1,308 @@
+[
+  {
+    "id": "5d2f5b4e4b64",
+    "type": "image",
+    "approved": true,
+    "role": "hero",
+    "title": "Lumière de fin de journée",
+    "description": "Un cocktail doré, une touche de verdure et le soleil sur la table.",
+    "alt": "Cocktail doré sur pied, garni de feuilles vertes",
+    "focal": "50% 53%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-1-5d2f5b4e4b64-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 12938
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-1-5d2f5b4e4b64-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 23120
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-1-5d2f5b4e4b64-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 31806
+      }
+    ]
+  },
+  {
+    "id": "a6a453ede1ed",
+    "type": "image",
+    "approved": true,
+    "role": "detail",
+    "title": "Une touche florale",
+    "description": "Mousse claire et pétales pourpres vus de dessus.",
+    "alt": "Vue du dessus d’un cocktail mousseux parsemé de pétales pourpres",
+    "focal": "50% 51%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-11-a6a453ede1ed-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 25766
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-11-a6a453ede1ed-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 48816
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-11-a6a453ede1ed-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 68192
+      }
+    ]
+  },
+  {
+    "id": "1840ee863fd8",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Sur la table, à deux",
+    "description": "Deux verres rouges, chacun avec sa garniture.",
+    "alt": "Deux cocktails rouges garnis de baies et de feuilles vertes",
+    "focal": "50% 52%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-7-1840ee863fd8-480.webp",
+        "width": 480,
+        "height": 506,
+        "bytes": 23080
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-7-1840ee863fd8-768.webp",
+        "width": 768,
+        "height": 810,
+        "bytes": 52530
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-7-1840ee863fd8-1200.webp",
+        "width": 1200,
+        "height": 1265,
+        "bytes": 104292
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-7-1840ee863fd8-1214.webp",
+        "width": 1214,
+        "height": 1280,
+        "bytes": 110228
+      }
+    ]
+  },
+  {
+    "id": "201b0304fd51",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Reflets turquoise",
+    "description": "Un verre turquoise, servi sur glace.",
+    "alt": "Cocktail turquoise sur glace avec une petite branche décorative",
+    "focal": "50% 50%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-13-201b0304fd51-480.webp",
+        "width": 480,
+        "height": 612,
+        "bytes": 17392
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-13-201b0304fd51-768.webp",
+        "width": 768,
+        "height": 979,
+        "bytes": 31836
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-13-201b0304fd51-1004.webp",
+        "width": 1004,
+        "height": 1280,
+        "bytes": 45838
+      }
+    ]
+  },
+  {
+    "id": "f8a8862fa78f",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Pétales et fruits rouges",
+    "description": "Garniture rouge et fleurs sur un cocktail à la mousse pâle.",
+    "alt": "Cocktail pâle garni de fruits rouges et de fleurs",
+    "focal": "50% 41%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-4-f8a8862fa78f-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 14152
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-4-f8a8862fa78f-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 26878
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-4-f8a8862fa78f-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 37836
+      }
+    ]
+  },
+  {
+    "id": "dbd00374c435",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Au plus près",
+    "description": "Un détail de la garniture verte dans un verre doré.",
+    "alt": "Gros plan d’un cocktail doré garni de feuilles vertes et d’un agrume",
+    "focal": "50% 43%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-3-dbd00374c435-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 18732
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-3-dbd00374c435-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 34956
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-3-dbd00374c435-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 49754
+      }
+    ]
+  },
+  {
+    "id": "23b118aa50aa",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Contrastes",
+    "description": "Le verre et sa garniture lumineuse sur une table en métal.",
+    "alt": "Cocktail clair avec garniture rouge sur une table métallique",
+    "focal": "50% 50%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-5-023b118aa50a-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 12690
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-5-023b118aa50a-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 23490
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-5-023b118aa50a-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 32482
+      }
+    ]
+  },
+  {
+    "id": "a88b3482467d",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Ombres et grenat",
+    "description": "Deux cocktails grenat photographiés à contre-jour.",
+    "alt": "Deux cocktails grenat éclairés par une fenêtre",
+    "focal": "50% 52%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-6-a88b3482467d-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 12548
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-6-a88b3482467d-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 23904
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-6-a88b3482467d-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 34446
+      }
+    ]
+  },
+  {
+    "id": "50a3b5f9d4e2",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Lumière sur le comptoir",
+    "description": "Un cocktail clair posé dans un rayon de lumière.",
+    "alt": "Cocktail clair en lumière rasante sur un comptoir",
+    "focal": "50% 57%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-8-50a3b5f9d4e2-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 21888
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-8-50a3b5f9d4e2-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 43758
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-8-50a3b5f9d4e2-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 62434
+      }
+    ]
+  },
+  {
+    "id": "dd4e3f2258d0",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Un verre au soleil",
+    "description": "Un cocktail doré et ses feuilles vertes, vus de biais.",
+    "alt": "Cocktail doré en lumière directe sur un comptoir",
+    "focal": "50% 53%",
+    "variants": [
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-9-8dd4e3f2258d-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 17856
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-9-8dd4e3f2258d-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 33606
+      },
+      {
+        "path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-9-8dd4e3f2258d-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 48182
+      }
+    ]
+  }
+]

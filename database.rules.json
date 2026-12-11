@@ -1,0 +1,32 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "operations": {
+      "bookings": {
+        ".indexOn": [
+          "startAt",
+          "createdAt",
+          "status",
+          "reference"
+        ]
+      },
+      "audit": {
+        ".indexOn": [
+          "at",
+          "bookingId"
+        ]
+      }
+    },
+    "authSessions": {
+      ".indexOn": [
+        "expiresAt"
+      ]
+    },
+    "rateLimits": {
+      ".indexOn": [
+        "expiresAt"
+      ]
+    }
+  }
+}
