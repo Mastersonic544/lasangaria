@@ -315,6 +315,12 @@
     "alt": "Un cocktail bleu vif, rehaussé de fruits frais.",
     "variants": [
       {
+        "path": "/media/films/cocktail-azur-360.mp4",
+        "bytes": 62287,
+        "width": 200,
+        "height": 360
+      },
+      {
         "path": "/media/films/cocktail-azur.mp4",
         "width": 432,
         "height": 774,
@@ -337,6 +343,12 @@
     "description": "Les verres se succèdent sur le comptoir du bar mobile.",
     "alt": "Les verres se succèdent sur le comptoir du bar mobile.",
     "variants": [
+      {
+        "path": "/media/films/service-couleurs-360.mp4",
+        "bytes": 179569,
+        "width": 242,
+        "height": 360
+      },
       {
         "path": "/media/films/service-couleurs.mp4",
         "width": 432,
@@ -361,6 +373,12 @@
     "alt": "Un plan rapproché sur les verres et leurs garnitures.",
     "variants": [
       {
+        "path": "/media/films/details-du-bar-360.mp4",
+        "bytes": 58697,
+        "width": 200,
+        "height": 360
+      },
+      {
         "path": "/media/films/details-du-bar.mp4",
         "width": 432,
         "height": 774,
@@ -373,5 +391,63 @@
       "height": 774,
       "bytes": 27838
     }
+  },
+  {
+    "id": "4474e7364d05",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Cocktail doré à contre-jour",
+    "description": "",
+    "alt": "Cocktail doré à contre-jour",
+    "variants": [
+      {
+        "path": "/media/images/4474e7364d05-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 12180
+      },
+      {
+        "path": "/media/images/4474e7364d05-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 24556
+      },
+      {
+        "path": "/media/images/4474e7364d05-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 35604
+      }
+    ]
+  },
+  {
+    "id": "22d4702bf80e",
+    "type": "image",
+    "approved": true,
+    "role": "gallery",
+    "title": "Verre de cocktail doré, mousse et pétales mauves",
+    "description": "",
+    "alt": "Verre de cocktail doré, mousse et pétales mauves",
+    "variants": [
+      {
+        "path": "/media/images/22d4702bf80e-480.webp",
+        "width": 480,
+        "height": 640,
+        "bytes": 14892
+      },
+      {
+        "path": "/media/images/22d4702bf80e-768.webp",
+        "width": 768,
+        "height": 1024,
+        "bytes": 26812
+      },
+      {
+        "path": "/media/images/22d4702bf80e-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 38618
+      }
+    ]
   }
 ]

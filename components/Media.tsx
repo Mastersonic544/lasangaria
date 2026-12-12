@@ -1,53 +1,110 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-const logo='/brand/logo.webp';
-function ActionIcon({play=false}:{play?:boolean}){
- return <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" focusable="false">{play?<path d="M5 2.8v10.4l8-5.2z" fill="currentColor"/>:<path d="M3.5 12.5l9-9m-7 0h7v7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>}</svg>;
+
+import {useEffect, useRef, useState} from 'react';
+
+export type Variant = {path:string;width:number;height:number;bytes:number};
+export type Asset = {id:string;type:'image'|'video';approved:boolean;role:string;title:string;description:string;alt:string;variants:Variant[];poster?:Variant;focal?:string};
+
+export function Photo({asset,sizes='(max-width: 760px) 100vw, 50vw'}:{asset:Asset;sizes?:string}){
+  const image = asset.variants.at(-1)!;
+  return <img src={image.path} width={image.width} height={image.height}
+    srcSet={asset.variants.map(variant => `${variant.path} ${variant.width}w`).join(', ')} sizes={sizes}
+    alt={asset.alt} loading="lazy" decoding="async" style={{objectPosition:asset.focal}}/>;
 }
-export type Variant={path:string;width:number;height:number;bytes:number};
-export type Asset={id:string;type:'image'|'video';approved:boolean;role:string;title:string;description:string;alt:string;variants:Variant[];poster?:Variant;focal?:string};
-export function Photo({asset,priority=false,sizes='(max-width: 700px) 100vw, 50vw'}:{asset:Asset;priority?:boolean;sizes?:string}){
- const v=asset.variants.at(-1)!;return <img src={v.path} width={v.width} height={v.height} srcSet={asset.variants.map(x=>x.path+' '+x.width+'w').join(',')} sizes={sizes} alt={asset.alt} loading={priority?'eager':'lazy'} fetchPriority={priority?'high':'auto'} decoding={priority?"sync":"async"} style={{objectPosition:asset.focal}}/>;
+
+export function Reveal(){
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if(sessionStorage.getItem('ls-intro')) return;
+      sessionStorage.setItem('ls-intro', '1');
+    } catch {return;}
+    setVisible(true);
+    const hero = document.querySelector<HTMLImageElement>('.hero-scene img');
+    let mounted = true;
+    const hide = () => {if(mounted) setVisible(false);};
+    const short = setTimeout(() => {void hero?.decode().then(hide, hide);}, 360);
+    const timeout = setTimeout(hide, 750);
+    return () => {mounted = false;clearTimeout(short);clearTimeout(timeout);};
+  }, []);
+  return visible && <div className="intro nautilus-intro" aria-hidden="true"><img alt="" src="/brand/nautilus.png" width={126} height={118}/></div>;
 }
-export function Reveal(){const [show,setShow]=useState(false);useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;try{if(sessionStorage.getItem('ls-intro'))return;sessionStorage.setItem('ls-intro','1');}catch{return;}
- setShow(true);const timeout=setTimeout(()=>setShow(false),600);return()=>clearTimeout(timeout);
- },[]);return show?<div className="intro" aria-hidden="true"><img alt="" src={logo}/></div>:null;}
+
 export function Gallery({photos}:{photos:Asset[]}){
- const host=useRef<HTMLDivElement>(null),[shown,Show]=useState(false);
- useEffect(()=>{const target=host.current;if(!target||shown)return;
- if(!('IntersectionObserver' in window)){Show(true);return;}
- const watcher=new IntersectionObserver(items=>{if(items.some(x=>x.isIntersecting)){Show(true);watcher.disconnect();}},{rootMargin:'100px'});
- watcher.observe(target);return()=>watcher.disconnect();},[shown]);
- return photos.length?<div ref={host} id="galerie" className="gallery-anchor">{shown?<GalleryBody photos={photos}/>:<div className="wrap panel"><p className="kicker">02 / En images</p><h2>L’expérience La Sangria</h2></div>}</div>:null;
+  const box = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const touch = useRef(0);
+  const [position, setPosition] = useState(-1);
+  const [limit, setLimit] = useState(8);
+  const shift = (step:number) => setPosition(index => index < 0 ? index : (index + step + photos.length) % photos.length);
+  const selected = photos[position];
+  if(!photos.length) return null;
+
+  return <section className="wrap photo-section" id="galerie">
+    <h2>Galerie</h2>
+    <div className="masonry">{photos.slice(0,limit).map((asset,index) => (
+      <button key={asset.id} type="button" aria-label={`Agrandir la photo ${index + 1} : ${asset.alt}`}
+        onClick={event => {trigger.current = event.currentTarget;setPosition(index);box.current?.showModal();}}>
+        <Photo asset={asset} sizes="(max-width: 760px) 46vw, 32vw"/>
+      </button>
+    ))}</div>
+    {limit < photos.length && <button className="btn alt" type="button" onClick={() => {
+      const gallery = box.current?.closest('section');
+      setLimit(limit + 8);
+      requestAnimationFrame(() => gallery?.querySelectorAll<HTMLButtonElement>('.masonry button')[limit]?.focus());
+    }}>Voir plus de photos</button>}
+    <dialog ref={box} className="lightbox" aria-label="Galerie agrandie"
+      onClose={() => {setPosition(-1);trigger.current?.focus();}}
+      onKeyDown={event => {
+        if(event.key === 'ArrowRight') {event.preventDefault();shift(1);}
+        if(event.key === 'ArrowLeft') {event.preventDefault();shift(-1);}
+      }}
+      onTouchStart={event => {touch.current = event.touches[0].clientX;}}
+      onTouchEnd={event => {
+        const delta = event.changedTouches[0].clientX - touch.current;
+        if(Math.abs(delta) > 50) shift(delta < 0 ? 1 : -1);
+      }}>
+      <button className="close" type="button" aria-label="Fermer la galerie" onClick={() => box.current?.close()}>×</button>
+      {selected && <><Photo asset={selected} sizes="94vw"/>
+        <div className="lightbox-nav">
+          <button type="button" onClick={() => shift(-1)}>Précédente</button>
+          <p aria-live="polite">{position + 1} / {photos.length}</p>
+          <button type="button" onClick={() => shift(1)}>Suivante</button>
+        </div>
+      </>}
+    </dialog>
+  </section>;
 }
-function GalleryBody({photos}:{photos:Asset[]}){
- const rail=useRef<HTMLDivElement>(null),box=useRef<HTMLDialogElement>(null),touch=useRef(0);
- const [active,setActive]=useState(0),[pos,setPos]=useState(-1),[limit,setLimit]=useState(8);
- const to=(i:number)=>{const ix=Math.min(photos.length-1,Math.max(0,i));const parent=rail.current;const child=parent?.children[ix] as HTMLElement|undefined;if(parent&&child)parent.scrollTo({left:child.offsetLeft-parent.offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});setActive(ix);};
- const shift=(step:number)=>setPos(x=>(x+step+photos.length)%photos.length);
- useEffect(()=>{const d=box.current;if(pos>=0&&!d?.open)d?.showModal();if(pos<0&&d?.open)d.close();},[pos]);
- if(!photos.length)return null;
- return <><section className="wrap panel gallery-feature" aria-label="Galerie de cocktails"><div className="sectiontop"><div><p className="kicker">02 / En images</p><h2>L’expérience La Sangria</h2></div><div className="controls"><button aria-label="Image précédente" disabled={active===0} onClick={()=>to(active-1)}>←</button><span aria-live="polite">{active+1} / {photos.length}</span><button aria-label="Image suivante" disabled={active===photos.length-1} onClick={()=>to(active+1)}>→</button></div></div>
- <div className="rail" ref={rail} aria-label="Photos à faire défiler" tabIndex={0} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();to(active+(e.key==='ArrowLeft'?-1:1));}}} onScroll={()=>{const el=rail.current;if(el)setActive(Array.from(el.children).reduce((i,n,k)=>Math.abs((n as HTMLElement).offsetLeft-el.offsetLeft-el.scrollLeft)<Math.abs((el.children[i] as HTMLElement).offsetLeft-el.offsetLeft-el.scrollLeft)?k:i,0));}}>{photos.map((a,i)=><button key={a.id} onClick={()=>setPos(i)} aria-label={'Voir '+a.title}><Photo asset={a} sizes="(max-width: 700px) 83vw, (max-width: 1024px) 54vw, 610px"/><span><small>{String(i+1).padStart(2,"0")}</small>{a.title}<b><ActionIcon/></b></span></button>)}</div>
- <div className="gallery-progress" aria-hidden="true"><i style={{width:100*(active+1)/photos.length+"%"}}/></div><div className="thumbs">{photos.map((a,i)=><button key={a.id} aria-label={'Aller à '+a.title} aria-current={i===active?'true':undefined} onClick={()=>to(i)}><Photo asset={a} sizes="64px"/></button>)}</div><a className="btn" href="/reservation">Réserver mon événement <span>↗</span></a></section>
- <section className="wrap panel gallery-carnet"><p className="kicker">Carnet visuel</p><h2>Un aperçu de notre univers</h2><div className="mood">{photos.slice(0,limit).map((a,i)=><button key={a.id} onClick={()=>setPos(i)} aria-label={'Agrandir '+a.title}><Photo asset={a} sizes="(max-width: 700px) 50vw, 25vw"/></button>)}</div>{limit<photos.length&&<button className="btn alt" onClick={()=>setLimit(x=>x+8)}>Voir plus</button>} <a className="under" href="https://www.instagram.com/lasangriaa.tn" target="_blank" rel="noreferrer">Voir sur Instagram ↗</a></section>
- <dialog className="lightbox" ref={box} aria-label="Galerie agrandie" onClose={()=>setPos(-1)} onKeyDown={e=>{if(e.key==='ArrowRight')shift(1);if(e.key==='ArrowLeft')shift(-1);}} onTouchStart={e=>{touch.current=e.touches[0].clientX;}} onTouchEnd={e=>{const delta=e.changedTouches[0].clientX-touch.current;if(Math.abs(delta)>55)shift(delta<0?1:-1);}}>{pos>=0&&<><button className="close" aria-label="Fermer la galerie" onClick={()=>setPos(-1)}>×</button><Photo asset={photos[pos]} sizes="90vw"/><div className="controls"><button aria-label="Image précédente" onClick={()=>shift(-1)}>←</button><p>{photos[pos].title} · {pos+1} / {photos.length}</p><button aria-label="Image suivante" onClick={()=>shift(1)}>→</button></div><p>{photos[pos].description}</p></>}</dialog></>;
-}
-export function Films({films}:{films:Asset[]}){
- const [active,setActive]=useState(0),[playing,setPlaying]=useState(false);
- const item=films[active];
- const change=(i:number)=>{setActive(i);setPlaying(false);};
- if(!item)return null;
- return <section className="wrap panel films" id="films" aria-labelledby="films-title">
-  <div>
-   <p className="kicker">03 / En mouvement</p>
-   <h2 id="films-title">Le bar en action.</h2>
-   <p>Trois instants au comptoir, à regarder sans le son.</p>
-   <div className="film-list" aria-label="Choisir un film">{films.map((film,i)=><button key={film.id} type="button" aria-pressed={active===i} onClick={()=>change(i)}><small>{String(i+1).padStart(2,'0')}</small><span>{film.title}</span><ActionIcon/></button>)}</div>
-  </div>
-  <figure className="film-feature" key={item.id}>
-   <div className="film-screen">{playing?<video controls autoPlay muted playsInline preload="none" poster={item.poster?.path} src={item.variants[0].path} aria-label={item.title}/>:<button type="button" className="poster" aria-label={'Lire '+item.title} onClick={()=>setPlaying(true)}>{item.poster&&<img src={item.poster.path} alt={item.alt} width={item.poster.width} height={item.poster.height} loading="lazy"/>}<span><ActionIcon play/></span></button>}</div>
-   <figcaption><strong>{item.title}</strong><span>{item.description}</span></figcaption>
-  </figure>
- </section>;
+
+export function Film({asset}:{asset:Asset}){
+  const [quality, setQuality] = useState(-1);
+  const video = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if(!video.current) return;
+    const element = video.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if(!entry.isIntersecting && !document.fullscreenElement) element.pause();
+    });
+    observer.observe(element);
+    const onVisibility = () => {if(document.hidden) element.pause();};
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {observer.disconnect();document.removeEventListener('visibilitychange',onVisibility);};
+  }, [quality]);
+
+  return <figure className="editorial-film">
+    {quality < 0 ? <button type="button" className="film-poster" aria-label={`Lire la vidéo : ${asset.title}`} onClick={() => {
+      const network = (navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+      setQuality(network?.saveData || /2g/.test(network?.effectiveType ?? '') ? 0 : asset.variants.length - 1);
+    }}>
+      {asset.poster && <img src={asset.poster.path} alt="" width={asset.poster.width} height={asset.poster.height} loading="lazy"/>}
+      <span>Lire la vidéo</span>
+    </button> : <video ref={video} controls autoPlay muted playsInline preload="none" poster={asset.poster?.path}
+      width={asset.variants[quality].width} height={asset.variants[quality].height} src={asset.variants[quality].path}
+      aria-label={asset.title} onPlay={event => {
+        document.querySelectorAll('video').forEach(item => {if(item !== event.currentTarget) item.pause();});
+      }}/>}
+    <figcaption><h3>{asset.title}</h3>{asset.description && <p>{asset.description}</p>}</figcaption>
+  </figure>;
 }

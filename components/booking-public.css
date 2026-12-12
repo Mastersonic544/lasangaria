@@ -1,0 +1,64 @@
+
+html:has(.bookingdialog[open]),html:has(.lightbox[open]) { overflow:hidden; }
+dialog.bookingdialog {
+  width:min(1100px,calc(100% - 48px)); max-width:none; max-height:calc(100dvh - 48px);
+  padding:0; border:1px solid #d0d5d2; border-radius:6px; background:#fbf9f3;
+}
+dialog.bookingdialog[open] { animation:booking-in .24s ease-out both; }
+dialog.bookingdialog::backdrop { background:#10283b96; backdrop-filter:blur(7px); }
+@keyframes booking-in { from {opacity:0;transform:translateY(12px);} }
+.bookingdialog .close { background:#fbf9f3; }
+.booking-public { min-width:0; display:grid; grid-template-columns:230px minmax(0,1fr); }
+.booking-aside { padding:35px 25px; border-right:1px solid #d8d7cc; background:#ede9df; }
+.booking-aside img { margin-bottom:25px; }
+.booking-aside h3,.schedule-time h3 { font:800 15px/1.4 var(--sans); }
+.booking-aside p { margin-top:10px; font-size:13px; }
+.booking-aside .booking-selection { border-top:1px solid #bfc7c5; padding-top:13px; margin-top:24px; }
+.booking-main { padding:35px clamp(18px,4vw,48px); min-width:0; }
+.booking-main h2 { color:#163756; margin:0 30px 27px 0; }
+.booking-main .steps { gap:9px 16px; font-size:11px; margin-right:25px; }
+.booking-main .steps [aria-current] { text-underline-offset:4px; }
+.schedule-layout { display:grid; grid-template-columns:minmax(220px,1.3fr) minmax(160px,1fr); gap:28px; }
+.calendar-month { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; }
+.calendar-month p { text-transform:capitalize; font-size:16px; font-weight:800; }
+.calendar-month button,.calendar-dates button { background:transparent; color:#163756; border:1px solid transparent; }
+.calendar-month button { min-height:40px; min-width:44px; padding:0 3px; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+.calendar-dates { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
+.calendar-dates span { font-size:clamp(9px,1.1vw,12px); color:#4d6173; }
+.calendar-dates button { min-height:38px; font-size:14px; padding:0; border-radius:3px; }
+.calendar-dates button[aria-current=date] { text-decoration:underline; text-underline-offset:4px; }
+.calendar-dates button:hover:enabled { border-color:#174875; }
+.calendar-dates button[aria-pressed=true] { background:#154378; color:white; font-weight:800; }
+.calendar-dates button:disabled { opacity:.43; }
+.schedule-time { border-left:1px solid #d8d7cc; padding-left:20px; display:grid; align-content:start; gap:10px; }
+.schedule-time .check { margin:1px 0; }
+.schedule-time p { font-size:13px; }
+.schedule-time input[type=time] { width:100%; }
+.booking-public .review>div { border:0; border-top:1px solid #b5c0c1; padding:10px 0; }
+.schedule-edit { min-height:44px; padding:0; border:0; background:none; color:var(--ink); text-decoration:underline; }
+.booking-success { padding:clamp(24px,8vw,82px); }
+.standalone:has(.booking-public) { width:min(1100px,calc(100% - 30px)); }
+.standalone .booking-public { border:1px solid #d0d5d2; }
+@media(max-width:850px) {
+  .booking-public { grid-template-columns:170px minmax(0,1fr); }
+  .booking-aside { padding-inline:18px; }
+  .schedule-layout { grid-template-columns:1fr; gap:18px; }
+  .schedule-time { border-left:0; border-top:1px solid #d8d7cc; padding:14px 0 0; grid-template-columns:1fr 1fr; }
+  .schedule-time h3,.schedule-time .check,.schedule-time p { grid-column:1/-1; }
+}
+@media(max-width:650px) {
+  dialog.bookingdialog { width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; }
+  .booking-public { grid-template-columns:1fr; }
+  .booking-aside { border-right:0; border-bottom:1px solid #d8d7cc; padding:13px 61px 13px 16px; }
+  .booking-aside img { width:96px; margin:0 0 6px; }
+  .booking-aside h3 { display:none; }
+  .booking-aside p { margin-top:4px; font-size:12px; }
+  .booking-aside .booking-selection { padding-top:7px; margin-top:7px; }
+  .booking-aside .booking-selection br { display:none; }
+  .booking-aside .booking-selection strong { margin-right:8px; }
+  .booking-main { padding:19px 16px 28px; }
+  .booking-main h2 { margin-bottom:13px; }
+  .booking-main .steps { margin:0 0 12px; }
+  .calendar-dates button { min-height:40px; }
+}
+
