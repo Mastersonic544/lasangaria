@@ -58,7 +58,7 @@ export default function Home(){
             <h2>Contact</h2>
             <a className="contact-phone" href={`tel:${brand.phone}`}>{brand.displayPhone}</a>
             <SocialLinks/>
-            <a className="btn" href="/reservation">Demander une réservation</a>
+            <a className="btn brand-button" href="/reservation">Demander une réservation</a>
           </div>
           <div className="faq">
             <h3>Questions fréquentes</h3>

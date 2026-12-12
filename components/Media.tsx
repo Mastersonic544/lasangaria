@@ -49,7 +49,7 @@ export function Gallery({photos}:{photos:Asset[]}){
         <Photo asset={asset} sizes="(max-width: 760px) 46vw, 32vw"/>
       </button>
     ))}</div>
-    {limit < photos.length && <button className="btn alt" type="button" onClick={() => {
+    {limit < photos.length && <button className="btn alt brand-button" type="button" onClick={() => {
       const gallery = box.current?.closest('section');
       setLimit(limit + 8);
       requestAnimationFrame(() => gallery?.querySelectorAll<HTMLButtonElement>('.masonry button')[limit]?.focus());
@@ -99,7 +99,7 @@ export function Film({asset}:{asset:Asset}){
       setQuality(network?.saveData || /2g/.test(network?.effectiveType ?? '') ? 0 : asset.variants.length - 1);
     }}>
       {asset.poster && <img src={asset.poster.path} alt="" width={asset.poster.width} height={asset.poster.height} loading="lazy"/>}
-      <span>Lire la vidéo</span>
+      <span className="btn brand-button">Lire la vidéo</span>
     </button> : <video ref={video} controls autoPlay muted playsInline preload="none" poster={asset.poster?.path}
       width={asset.variants[quality].width} height={asset.variants[quality].height} src={asset.variants[quality].path}
       aria-label={asset.title} onPlay={event => {
