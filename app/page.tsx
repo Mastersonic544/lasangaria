@@ -28,24 +28,24 @@ export default function Home(){
         </ul>)}</div>
       </section>}
       <section className="wrap service" id="evenements">
-        <div className="service-text">
+        <div className="service-text" data-scroll-reveal="heading">
           <h2>Un bar mobile<br/>pour vos événements</h2>
           <p>Nous installons le bar sur le lieu de votre événement. Notre équipe prépare et sert les cocktails sur place, sans alcool, pour tous vos invités.</p>
           <ul className="event-list">{brand.events.map(item => <li key={item}>{item}</li>)}</ul>
           <div className="availability"><h3>Disponibilités</h3><p>{brand.availability}</p></div>
         </div>
-        {servicePhoto && <figure className="service-photo"><Photo asset={servicePhoto} sizes="(max-width: 760px) 90vw, 42vw"/></figure>}
+        {servicePhoto && <figure className="service-photo" data-scroll-reveal="image"><Photo asset={servicePhoto} sizes="(max-width: 760px) 90vw, 42vw"/></figure>}
       </section>
       <section className="signature" aria-labelledby="cocktails-heading">
-        <div className="wrap"><h2 id="cocktails-heading">Nos cocktails</h2></div>
+        <div className="wrap"><h2 id="cocktails-heading" data-scroll-reveal="heading">Nos cocktails</h2></div>
         <div className="drink-menu">
-          {drinks.map(drink => <figure key={drink.id} style={{backgroundColor: drink.color}}>
+          {drinks.map(drink => <figure key={drink.id} data-scroll-reveal="item" style={{backgroundColor: drink.color}}>
             <DrinkImage drink={drink}/>
             <figcaption>{drink.name}{drink.ingredients && <small>{drink.ingredients}</small>}</figcaption>
           </figure>)}
         </div>
       </section>
-      {films.length > 0 && <section className="screening" id="films"><div className="wrap"><h2>En vidéo</h2>
+      {films.length > 0 && <section className="screening" id="films"><div className="wrap"><h2 data-scroll-reveal="heading">En vidéo</h2>
         <div className="film-strip">{films.map(asset => <Film key={asset.id} asset={asset}/>)}</div>
       </div></section>}
       <Gallery photos={photos}/>
@@ -55,12 +55,12 @@ export default function Home(){
       <section id="contact" className="contact-section">
         <div className="wrap contact-layout">
           <div>
-            <h2>Contact</h2>
+            <h2 data-scroll-reveal="heading">Contact</h2>
             <a className="contact-phone" href={`tel:${brand.phone}`}>{brand.displayPhone}</a>
             <SocialLinks/>
             <a className="btn brand-button" href="/reservation">Demander une réservation</a>
           </div>
-          <div className="faq">
+          <div className="faq" data-scroll-reveal="image">
             <h3>Questions fréquentes</h3>
             {faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
           </div>

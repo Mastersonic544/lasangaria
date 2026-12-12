@@ -13,16 +13,19 @@ export function DrinkImage({drink, priority=false}:{drink:Drink;priority?:boolea
 
 export function Hero(){
   const section = useRef<HTMLElement>(null);
-  const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [showcase, setShowcase] = useState<{index:number; phase:'still'|'leaving'|'entering'}>({index:0, phase:'still'});
   const [canPlay, setCanPlay] = useState(false);
-  const [previous, setPrevious] = useState<number | null>(null);
+  const {index, phase} = showcase;
 
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
     let visible = true;
-    const sync = () => setCanPlay(visible && !document.hidden && !motion.matches && !connection?.saveData);
+    const sync = () => {
+      const active = visible && !document.hidden && !motion.matches && !connection?.saveData;
+      setCanPlay(active);
+      if(!active) setShowcase(state => state.phase === 'still' ? state : {...state,phase:'still'});
+    };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.15;
       sync();
@@ -39,8 +42,8 @@ export function Hero(){
   }, []);
 
   useEffect(() => {
-    if(!canPlay || paused || drinks.length < 2) return;
-    const next = (current + 1) % drinks.length;
+    if(!canPlay || phase === 'leaving' || drinks.length < 2) return;
+    const next = (index + 1) % drinks.length;
     const asset = new Image();
     const mobile = matchMedia('(max-width: 760px)').matches;
     asset.src = `/media/hero/cocktails/${drinks[next].id}${mobile ? '-mobile' : ''}.webp`;
@@ -48,27 +51,20 @@ export function Hero(){
     const timer = setTimeout(async () => {
       try { await asset.decode(); } catch { return; }
       if(cancelled) return;
-      setPrevious(current);
-      setCurrent(next);
-    }, 6200);
+      setShowcase({index,phase:'leaving'});
+    }, 5700);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [canPlay, paused, current]);
+  }, [canPlay, index, phase]);
 
-  useEffect(() => {
-    if(previous === null) return;
-    const timer = setTimeout(() => setPrevious(null), 1120);
-    return () => clearTimeout(timer);
-  }, [previous]);
-
-  const drink = drinks[current];
+  const drink = drinks[index];
   function move(event:PointerEvent<HTMLElement>){
-    if(!canPlay || paused || event.pointerType !== 'mouse') return;
+    if(!canPlay || event.pointerType !== 'mouse') return;
     const box = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty('--px', `${(event.clientX - box.left) / box.width - .5}`);
     event.currentTarget.style.setProperty('--py', `${(event.clientY - box.top) / box.height - .5}`);
   }
 
-  return <section className="cocktail-hero" ref={section} aria-label="La Sangria, bar mobile à cocktails sans alcool" data-moving={canPlay && !paused}
+  return <section className="cocktail-hero" ref={section} aria-label="La Sangria, bar mobile à cocktails sans alcool" data-moving={canPlay} data-phase={phase}
     onPointerMove={move} onPointerLeave={event => {event.currentTarget.style.removeProperty('--px');event.currentTarget.style.removeProperty('--py');}}>
     <picture className="hero-scene">
       <source media="(max-width: 760px)" srcSet="/media/hero/mobile/scene.webp"/>
@@ -81,8 +77,12 @@ export function Hero(){
     <div className="hero-shade"/>
     <div className="drink-stage">
       <span className="drink-shadow"/>
-      {previous !== null && <div key={drinks[previous].id} className="hero-drink leaving" aria-hidden="true"><DrinkImage drink={drinks[previous]}/></div>}
-      <div key={drink.id} className={`hero-drink ${previous !== null ? 'entering' : ''}`}><div className="drink-idle"><DrinkImage drink={drink} priority/></div></div>
+      <div key={drink.id} className="hero-drink" onAnimationEnd={event => {
+        if(event.target !== event.currentTarget || event.animationName !== 'drink-out') return;
+        setShowcase(state => state.phase === 'leaving'
+          ? {index:(state.index + 1) % drinks.length,phase:'entering'}
+          : state);
+      }}><div className="drink-idle"><DrinkImage drink={drink} priority/></div></div>
     </div>
     <img className="hero-foreground" src="/media/hero/foreground.webp" alt="" width={1200} height={800}/>
     <div className="hero-content">
@@ -93,6 +93,5 @@ export function Hero(){
       <a className="btn brand-button" href="/reservation" lang="en">Get in touch</a>
     </div>
     <div className="alcohol-sticker" lang="en"><strong>100%</strong><span>Alcohol<br/>free</span></div>
-    {canPlay && <button className="motion-toggle" type="button" onClick={() => setPaused(!paused)}>{paused ? 'Relancer l’animation' : 'Mettre en pause'}</button>}
   </section>;
 }

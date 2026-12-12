@@ -15,6 +15,26 @@ export function Photo({asset,sizes='(max-width: 760px) 100vw, 50vw'}:{asset:Asse
 export function Reveal(){
   const [visible, setVisible] = useState(false);
   useEffect(() => {
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>('[data-scroll-reveal]'))
+      .filter(node => node.getBoundingClientRect().top >= window.innerHeight);
+    const observer = new IntersectionObserver(entries => {
+      for(const entry of entries){
+        if(!entry.isIntersecting) continue;
+        entry.target.classList.remove('awaiting-reveal');
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin:'0px 0px -9% 0px'});
+    for(const node of nodes){
+      node.classList.add('awaiting-reveal');
+      observer.observe(node);
+    }
+    return () => {
+      observer.disconnect();
+      nodes.forEach(node => node.classList.remove('awaiting-reveal'));
+    };
+  }, []);
+  useEffect(() => {
     if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
       if(sessionStorage.getItem('ls-intro')) return;
@@ -42,8 +62,8 @@ export function Gallery({photos}:{photos:Asset[]}){
   if(!photos.length) return null;
 
   return <section className="wrap photo-section" id="galerie">
-    <h2>Galerie</h2>
-    <div className="masonry">{photos.slice(0,limit).map((asset,index) => (
+    <h2 data-scroll-reveal="heading">Galerie</h2>
+    <div className="masonry" data-scroll-reveal="image">{photos.slice(0,limit).map((asset,index) => (
       <button key={asset.id} type="button" aria-label={`Agrandir la photo ${index + 1} : ${asset.alt}`}
         onClick={event => {trigger.current = event.currentTarget;setPosition(index);box.current?.showModal();}}>
         <Photo asset={asset} sizes="(max-width: 760px) 46vw, 32vw"/>
@@ -93,7 +113,7 @@ export function Film({asset}:{asset:Asset}){
     return () => {observer.disconnect();document.removeEventListener('visibilitychange',onVisibility);};
   }, [quality]);
 
-  return <figure className="editorial-film">
+  return <figure className="editorial-film" data-scroll-reveal="item">
     {quality < 0 ? <button type="button" className="film-poster" aria-label={`Lire la vidéo : ${asset.title}`} onClick={() => {
       const network = (navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
       setQuality(network?.saveData || /2g/.test(network?.effectiveType ?? '') ? 0 : asset.variants.length - 1);
