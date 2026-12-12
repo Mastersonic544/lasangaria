@@ -5,7 +5,7 @@
 .public-site h2 { font-size:clamp(46px,6.7vw,100px); font-weight:550; }
 .cocktail-hero {
   --px:0; --py:0;
-  --drink-exit:220ms; --drink-enter:360ms;
+  --drink-exit:750ms; --drink-enter:1250ms;
   min-height:100svh; min-height:max(650px,100svh); overflow:hidden;
   isolation:isolate; position:relative; display:flex; align-items:center; background:#213d49;
 }
