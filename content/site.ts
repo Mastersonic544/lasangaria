@@ -25,7 +25,7 @@ export const testimonials: { quote: string; attribution: string }[] = [];
 
 export const faq = [
   ['Comment fonctionne le bar mobile ?', 'Nous apportons le matériel, installons le bar sur place, puis préparons et servons les cocktails pendant votre événement.'],
-  ['Quels événements prenez-vous en charge ?', 'Nous intervenons pour les mariages, les anniversaires, les fêtes privées et les événements d’entreprise.'],
+  ['Quels événements prenez-vous en charge ?', 'Nous intervenons pour les mariages, les anniversaires, les fêtes privées, les événements d’entreprise et les événements de clubs universitaires.'],
   ['Vos cocktails contiennent-ils de l’alcool ?', 'Tous nos cocktails sont sans alcool.'],
   ['Comment faire une demande ?', 'Indiquez la date, les horaires et le lieu de votre événement dans le formulaire. Nous vous recontacterons.'],
   ['Quand ma réservation est-elle confirmée ?', 'Votre demande reste en attente jusqu’à ce que notre équipe confirme la date et les modalités avec vous.'],

@@ -4,7 +4,7 @@ import {productionOrigin} from '@/lib/site';
 
 export const occasions = [
   {
-    path:'/mariages', label:'Mariages',
+    path:'/mariages', label:'Mariages', footerLabel:'Bar mobile pour mariages',
     title:'Bar mobile sans alcool pour mariage en Tunisie',
     description:'Un bar à mocktails préparés sur place pour votre mariage en Tunisie. Indiquez la date, le lieu et le nombre d’invités à La Sangria.',
     image:{"path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-11-a6a453ede1ed-960.webp", "width": 960, "height": 1280, "bytes": 68192},
@@ -16,7 +16,7 @@ export const occasions = [
     form:'Sélectionnez « Mariage » dans le formulaire. Notre équipe vous recontactera pour confirmer la disponibilité et le tarif.',
   },
   {
-    path:'/anniversaires', label:'Anniversaires',
+    path:'/anniversaires', label:'Anniversaires', footerLabel:'Bar mobile pour anniversaires',
     title:'Bar mobile pour anniversaire en Tunisie',
     description:'La Sangria prépare et sert des cocktails sans alcool pour vos anniversaires et fêtes privées en Tunisie. Demandez une disponibilité.',
     image:{"path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-4-f8a8862fa78f-960.webp", "width": 960, "height": 1280, "bytes": 37836},
@@ -28,7 +28,7 @@ export const occasions = [
     form:'Sélectionnez « Anniversaire » dans le formulaire. Indiquez les détails de la fête dans le champ prévu à cet effet.',
   },
   {
-    path:'/clubs-universitaires', label:'Clubs universitaires',
+    path:'/clubs-universitaires', label:'Clubs universitaires', footerLabel:'Bar mobile pour clubs universitaires',
     title:'Bar à mocktails pour événements de clubs universitaires',
     description:'Un bar mobile sans alcool pour les événements associatifs et universitaires en Tunisie. Envoyez la date, le campus et le nombre de participants.',
     image:{"path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-7-1840ee863fd8-1214.webp", "width": 1214, "height": 1280, "bytes": 110228},

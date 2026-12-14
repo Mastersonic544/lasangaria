@@ -62,7 +62,7 @@ export function Gallery({photos}:{photos:Asset[]}){
   if(!photos.length) return null;
 
   return <section className="wrap photo-section" id="galerie">
-    <h2 data-scroll-reveal="heading">Nos créations en photos</h2>
+    <h2 data-scroll-reveal="heading">Galerie des cocktails La Sangria</h2>
     <div className="masonry" data-scroll-reveal="image">{photos.slice(0,limit).map((asset,index) => (
       <button key={asset.id} type="button" aria-label={`Agrandir la photo ${index + 1} : ${asset.alt}`}
         onClick={event => {trigger.current = event.currentTarget;setPosition(index);box.current?.showModal();}}>

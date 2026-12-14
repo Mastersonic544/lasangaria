@@ -90,7 +90,7 @@ export function Hero(){
       <div className="hero-name"><div className="hero-name-mask"><div className="hero-drink-title" key={drink.id}>{drink.name}</div></div>
         {drink.ingredients && <p key={drink.ingredients}>{drink.ingredients}</p>}
       </div>
-      <a className="btn brand-button" href="/reservation" lang="en">Get in touch</a>
+      <a className="btn brand-button" href="/reservation" lang="en" aria-label="Get in touch: request a mobile cocktail bar booking">Get in touch</a>
     </div>
     <div className="alcohol-sticker" lang="en"><strong>100%</strong><span>Alcohol<br/>free</span></div>
   </section>;
