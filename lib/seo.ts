@@ -48,11 +48,11 @@ export const publicRobots = {
 } as const;
 
 const socialImage = {
-  url:new URL('/social/la-sangria-cocktails.jpg',productionOrigin),
+  url:new URL('/social/la-sangria-evenements.jpg',productionOrigin),
   width:1200,
   height:630,
   type:'image/jpeg',
-  alt:'Trois cocktails sans alcool La Sangria, dont le Passion à la mangue et à la menthe, devant le bar mobile lors d’une fête en plein air.',
+  alt:'Trois cocktails sans alcool devant le bar mobile La Sangria lors d’une fête en plein air.',
 };
 
 export function pageMetadata(path:string,title:string,description:string): Metadata {
@@ -60,7 +60,7 @@ export function pageMetadata(path:string,title:string,description:string): Metad
   return {
     title,description,alternates:{canonical:url},robots:publicRobots,
     openGraph:{type:'website',siteName:'La Sangria Cocktail Studio',locale:'fr_TN',url,title,description,images:[socialImage]},
-    twitter:{card:'summary_large_image',title,description,images:[{url:new URL('/social/la-sangria-cocktails-x.jpg',productionOrigin),alt:socialImage.alt}]},
+    twitter:{card:'summary_large_image',title,description,images:[{url:new URL('/social/la-sangria-evenements-x.jpg',productionOrigin),alt:socialImage.alt}]},
   };
 }
 
