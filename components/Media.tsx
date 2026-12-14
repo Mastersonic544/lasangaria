@@ -62,7 +62,7 @@ export function Gallery({photos}:{photos:Asset[]}){
   if(!photos.length) return null;
 
   return <section className="wrap photo-section" id="galerie">
-    <h2 data-scroll-reveal="heading">Galerie</h2>
+    <h2 data-scroll-reveal="heading">Nos créations en photos</h2>
     <div className="masonry" data-scroll-reveal="image">{photos.slice(0,limit).map((asset,index) => (
       <button key={asset.id} type="button" aria-label={`Agrandir la photo ${index + 1} : ${asset.alt}`}
         onClick={event => {trigger.current = event.currentTarget;setPosition(index);box.current?.showModal();}}>
@@ -118,13 +118,13 @@ export function Film({asset}:{asset:Asset}){
       const network = (navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
       setQuality(network?.saveData || /2g/.test(network?.effectiveType ?? '') ? 0 : asset.variants.length - 1);
     }}>
-      {asset.poster && <img src={asset.poster.path} alt="" width={asset.poster.width} height={asset.poster.height} loading="lazy"/>}
+      {asset.poster && <img src={asset.poster.path} alt={asset.alt || asset.description || asset.title} width={asset.poster.width} height={asset.poster.height} loading="lazy"/>}
       <span className="btn brand-button">Lire la vidéo</span>
     </button> : <video ref={video} controls autoPlay muted playsInline preload="none" poster={asset.poster?.path}
       width={asset.variants[quality].width} height={asset.variants[quality].height} src={asset.variants[quality].path}
       aria-label={asset.title} onPlay={event => {
         document.querySelectorAll('video').forEach(item => {if(item !== event.currentTarget) item.pause();});
       }}/>}
-    <figcaption><h2>{asset.title}</h2>{asset.description && <p>{asset.description}</p>}</figcaption>
+    <figcaption><div className="film-caption-title">{asset.title}</div>{asset.description && <p>{asset.description}</p>}</figcaption>
   </figure>;
 }

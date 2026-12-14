@@ -9,15 +9,15 @@ export const brand = {
   events: ['Mariages', 'Anniversaires', 'Fêtes privées', 'Événements d’entreprise'],
 };
 
-export type Drink = { id: string; name: string; ingredients?: string; color: string };
+export type Drink = { id: string; name: string; alt: string; ingredients?: string; color: string };
 
 // Descriptive names until the business provides its menu and recipes.
 export const drinks: Drink[] = [
-  { id: 'gold', name: 'Cocktail doré', color: '#eddbac' },
-  { id: 'ivory', name: 'Cocktail aux pétales', color: '#e8e2d6' },
-  { id: 'red', name: 'Cocktail rubis', color: '#e3c4c9' },
-  { id: 'turquoise', name: 'Cocktail turquoise', color: '#cce0d8' },
-  { id: 'floral', name: 'Cocktail floral', color: '#ece1c5' },
+  { id: 'gold', name: 'Cocktail doré', alt: 'Cocktail doré dans un verre sur pied', color: '#eddbac' },
+  { id: 'ivory', name: 'Cocktail aux pétales', alt: 'Cocktail clair garni de pétales', color: '#e8e2d6' },
+  { id: 'red', name: 'Cocktail rubis', alt: 'Cocktail rouge rubis servi dans un verre', color: '#e3c4c9' },
+  { id: 'turquoise', name: 'Cocktail turquoise', alt: 'Cocktail bleu turquoise servi dans un verre', color: '#cce0d8' },
+  { id: 'floral', name: 'Cocktail floral', alt: 'Cocktail garni de fleurs', color: '#ece1c5' },
 ];
 
 export const partners: { name: string; logo: string }[] = [];

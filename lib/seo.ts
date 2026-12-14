@@ -41,12 +41,26 @@ export const occasions = [
   }
 ] as const;
 
-export function pageMetadata(path:string,title:string,description:string,image='/media/hero/desktop/scene.webp'): Metadata {
+export const publicRobots = {
+  index:true,
+  follow:true,
+  'max-image-preview':'large',
+} as const;
+
+const socialImage = {
+  url:new URL('/social/la-sangria-cocktail-studio.jpg',productionOrigin),
+  width:1200,
+  height:630,
+  type:'image/jpeg',
+  alt:'La Sangria Cocktail Studio, bar mobile sans alcool en Tunisie, avec un cocktail garni de pétales.',
+};
+
+export function pageMetadata(path:string,title:string,description:string): Metadata {
   const url=new URL(path,productionOrigin);
   return {
-    title,description,alternates:{canonical:url},
-    openGraph:{type:'website',siteName:'La Sangria Cocktail Studio',locale:'fr_TN',url,title,description,images:[{url:new URL(image,productionOrigin),alt:'La Sangria Cocktail Studio'}]},
-    twitter:{card:'summary_large_image',title,description,images:[new URL(image,productionOrigin).toString()]},
+    title,description,alternates:{canonical:url},robots:publicRobots,
+    openGraph:{type:'website',siteName:'La Sangria Cocktail Studio',locale:'fr_TN',url,title,description,images:[socialImage]},
+    twitter:{card:'summary_large_image',title,description,images:[{url:new URL('/social/la-sangria-cocktail-studio-x.jpg',productionOrigin),alt:socialImage.alt}]},
   };
 }
 

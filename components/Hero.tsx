@@ -7,7 +7,7 @@ export function DrinkImage({drink, priority=false}:{drink:Drink;priority?:boolea
   const path = `/media/hero/cocktails/${drink.id}`;
   return <picture>
     <source media="(max-width: 760px)" srcSet={`${path}-mobile.webp`}/>
-    <img src={`${path}.webp`} width={620} height={760} alt={priority ? drink.name : ''} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}/>
+    <img src={`${path}.webp`} width={620} height={760} alt={drink.alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'}/>
   </picture>;
 }
 
@@ -68,9 +68,9 @@ export function Hero(){
     onPointerMove={move} onPointerLeave={event => {event.currentTarget.style.removeProperty('--px');event.currentTarget.style.removeProperty('--py');}}>
     <picture className="hero-scene">
       <source media="(max-width: 760px)" srcSet="/media/hero/mobile/scene.webp"/>
-      <img src="/media/hero/desktop/scene.webp" alt="" width={1600} height={900} fetchPriority="high"/>
+      <img src="/media/hero/desktop/scene.webp" alt="Réception en plein air avec des invités près du bar à cocktails" width={1600} height={900} fetchPriority="high"/>
     </picture>
-    {['stand','guests'].map(layer => <picture key={layer} className={`hero-layer hero-${layer}`}>
+    {['stand','guests'].map(layer => <picture key={layer} aria-hidden="true" className={`hero-layer hero-${layer}`}>
       <source media="(max-width: 760px)" srcSet={`/media/hero/mobile/${layer}.webp`}/>
       <img src={`/media/hero/desktop/${layer}.webp`} alt="" width={1600} height={900} fetchPriority="low"/>
     </picture>)}
@@ -84,10 +84,9 @@ export function Hero(){
           : state);
       }}><div className="drink-idle"><DrinkImage drink={drink} priority/></div></div>
     </div>
-    <img className="hero-foreground" src="/media/hero/foreground.webp" alt="" width={1200} height={800}/>
+    <img className="hero-foreground" aria-hidden="true" src="/media/hero/foreground.webp" alt="" width={1200} height={800}/>
     <div className="hero-content">
-      <img className="hero-logo" src={brand.logoOnDark} alt="La Sangria, bar à cocktail" width={300} height={133}/>
-      <h1 className="visually-hidden">La Sangria, bar mobile à cocktails sans alcool en Tunisie</h1>
+      <img className="hero-logo" src={brand.logoOnDark} alt="La Sangria Cocktail Studio" width={300} height={133}/>
       <div className="hero-name"><div className="hero-name-mask"><div className="hero-drink-title" key={drink.id}>{drink.name}</div></div>
         {drink.ingredients && <p key={drink.ingredients}>{drink.ingredients}</p>}
       </div>

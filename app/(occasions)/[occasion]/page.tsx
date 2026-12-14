@@ -10,7 +10,7 @@ export function generateStaticParams(){return occasions.map(item => ({occasion:i
 export async function generateMetadata({params}:Props){
   const item = getOccasion((await params).occasion);
   if(!item) notFound();
-  return pageMetadata(item.path,item.title+' | La Sangria',item.description,item.image.path);
+  return pageMetadata(item.path,item.title+' | La Sangria',item.description);
 }
 
 export default async function Occasion({params}:Props){
@@ -18,7 +18,7 @@ export default async function Occasion({params}:Props){
   if(!item) notFound();
   return <div className="occasion-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(serviceData(item.path,item.title,item.description))}}/>
-    <header className="occasion-header wrap"><a href="/" aria-label="La Sangria, accueil"><img src={brand.logo} alt="" width={134} height={59}/></a><a className="under" href="/">Retour à l’accueil</a></header>
+    <header className="occasion-header wrap"><a href="/"><img src={brand.logo} alt="La Sangria, accueil" width={134} height={59}/></a><a className="under" href="/">Retour à l’accueil</a></header>
     <main>
       <section className="occasion-hero">
         <div className="occasion-copy">

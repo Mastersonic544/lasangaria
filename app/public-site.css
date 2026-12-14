@@ -2,7 +2,7 @@
 .public-site { background:#f6f3ea; color:#192d3e; }
 .public-site .wrap,.public-footer.wrap { width:min(1270px, calc(100% - clamp(40px,12vw,176px))); }
 .public-site section[id] { scroll-margin-top:24px; }
-.public-site h2 { font-size:clamp(46px,6.7vw,100px); font-weight:550; }
+.public-site h2,.service-text h1 { font-size:clamp(46px,6.7vw,100px); font-weight:550; }
 .cocktail-hero {
   --px:0; --py:0;
   --drink-exit:750ms; --drink-enter:1250ms;
@@ -111,7 +111,7 @@
 .event-list { list-style:none; margin-top:28px; padding:0; display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
 .event-list li { border-top:1px solid #aeb8ba; padding:9px 0; font-size:14px; }
 .availability { display:grid; gap:5px; margin-top:22px; }
-.availability h2,.faq h2 { letter-spacing:normal; font:800 17px/1.3 var(--sans); }
+.availability-label,.faq h2 { color:var(--ink); letter-spacing:normal; font:800 17px/1.3 var(--sans); }
 .availability p { font-size:14px; }
 .signature { background:#ede8da; padding-block:clamp(48px,7vw,106px) 0; overflow:hidden; }
 .drink-menu { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:clamp(28px,5vw,80px); }
@@ -142,7 +142,7 @@
 .film-poster { display:block; width:100%; position:relative; background:#0c253a; color:white; padding:0; border:0; }
 .film-poster > .btn.brand-button { position:absolute; bottom:14px; left:14px; min-height:44px; }
 .film-poster:hover .brand-button { background:var(--button-hover); }
-.editorial-film h2 { color:white; font:650 clamp(28px,3.5vw,50px)/1 var(--serif); letter-spacing:normal; margin-top:12px; }
+.editorial-film .film-caption-title { color:white; font:650 clamp(28px,3.5vw,50px)/1 var(--serif); letter-spacing:normal; margin-top:12px; }
 .editorial-film p { margin-top:5px; font-size:14px; }
 .photo-section { padding-block:clamp(54px,8vw,118px); }
 .masonry { columns:3; column-gap:11px; margin:clamp(20px,4vw,48px) 0 20px; }
