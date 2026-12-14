@@ -11,7 +11,7 @@ dialog.bookingdialog::backdrop { background:#10283b96; backdrop-filter:blur(7px)
 .booking-public { min-width:0; display:grid; grid-template-columns:230px minmax(0,1fr); }
 .booking-aside { padding:35px 25px; border-right:1px solid #d8d7cc; background:#ede9df; }
 .booking-aside img { margin-bottom:25px; }
-.booking-aside h3,.schedule-time h3 { font:800 15px/1.4 var(--sans); }
+.booking .booking-aside h2,.booking .schedule-time h2 { margin:0; color:var(--ink); letter-spacing:normal; font:800 15px/1.4 var(--sans); }
 .booking-aside p { margin-top:10px; font-size:13px; }
 .booking-aside .booking-selection { border-top:1px solid #bfc7c5; padding-top:13px; margin-top:24px; }
 .booking-main { padding:35px clamp(18px,4vw,48px); min-width:0; }
@@ -44,14 +44,14 @@ dialog.bookingdialog::backdrop { background:#10283b96; backdrop-filter:blur(7px)
   .booking-aside { padding-inline:18px; }
   .schedule-layout { grid-template-columns:1fr; gap:18px; }
   .schedule-time { border-left:0; border-top:1px solid #d8d7cc; padding:14px 0 0; grid-template-columns:1fr 1fr; }
-  .schedule-time h3,.schedule-time .check,.schedule-time p { grid-column:1/-1; }
+  .schedule-time h2,.schedule-time .check,.schedule-time p { grid-column:1/-1; }
 }
 @media(max-width:650px) {
   dialog.bookingdialog { width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; }
   .booking-public { grid-template-columns:1fr; }
   .booking-aside { border-right:0; border-bottom:1px solid #d8d7cc; padding:13px 61px 13px 16px; }
   .booking-aside img { width:96px; margin:0 0 6px; }
-  .booking-aside h3 { display:none; }
+  .booking-aside h2 { display:none; }
   .booking-aside p { margin-top:4px; font-size:12px; }
   .booking-aside .booking-selection { padding-top:7px; margin-top:7px; }
   .booking-aside .booking-selection br { display:none; }

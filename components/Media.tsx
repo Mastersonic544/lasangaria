@@ -125,6 +125,6 @@ export function Film({asset}:{asset:Asset}){
       aria-label={asset.title} onPlay={event => {
         document.querySelectorAll('video').forEach(item => {if(item !== event.currentTarget) item.pause();});
       }}/>}
-    <figcaption><h3>{asset.title}</h3>{asset.description && <p>{asset.description}</p>}</figcaption>
+    <figcaption><h2>{asset.title}</h2>{asset.description && <p>{asset.description}</p>}</figcaption>
   </figure>;
 }

@@ -87,7 +87,8 @@ export function Hero(){
     <img className="hero-foreground" src="/media/hero/foreground.webp" alt="" width={1200} height={800}/>
     <div className="hero-content">
       <img className="hero-logo" src={brand.logoOnDark} alt="La Sangria, bar à cocktail" width={300} height={133}/>
-      <div className="hero-name"><div className="hero-name-mask"><h1 key={drink.id}>{drink.name}</h1></div>
+      <h1 className="visually-hidden">La Sangria, bar mobile à cocktails sans alcool en Tunisie</h1>
+      <div className="hero-name"><div className="hero-name-mask"><div className="hero-drink-title" key={drink.id}>{drink.name}</div></div>
         {drink.ingredients && <p key={drink.ingredients}>{drink.ingredients}</p>}
       </div>
       <a className="btn brand-button" href="/reservation" lang="en">Get in touch</a>

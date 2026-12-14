@@ -1,3 +1,8 @@
 import type {MetadataRoute} from 'next';
-import {siteURL} from '@/lib/site';
-export default function sitemap():MetadataRoute.Sitemap{const site=siteURL();return site?['/','/reservation','/confidentialite'].map(p=>({url:new URL(p,site).toString()})):[];}
+import {productionOrigin} from '@/lib/site';
+import {occasions} from '@/lib/seo';
+
+export default function sitemap():MetadataRoute.Sitemap {
+  return ['/','/reservation','/confidentialite',...occasions.map(item => item.path)]
+    .map(path => ({url:new URL(path,productionOrigin).toString()}));
+}

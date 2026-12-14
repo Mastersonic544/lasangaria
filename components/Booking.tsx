@@ -38,7 +38,7 @@ export function BookingForm({markDirty,enabled=true}:{markDirty?:(v:boolean)=>vo
  return <form className="booking booking-public" onSubmit={submit}>
   <aside className="booking-aside">
    <img src={brand.logo} alt="La Sangria" width={150} height={66}/>
-   <h3>Bar mobile à cocktails</h3>
+   <h2>Bar mobile à cocktails</h2>
    <p>Indiquez la date et les horaires de votre événement. Notre équipe vérifiera la disponibilité.</p>
    {formattedDate&&<p className="booking-selection"><strong>{formattedDate}</strong>{v.start&&v.end&&<><br/>{v.start}–{v.end}{v.nextDay?' (+1 jour)':''}</>}</p>}
   </aside>

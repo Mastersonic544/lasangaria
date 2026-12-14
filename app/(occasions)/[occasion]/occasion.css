@@ -1,0 +1,17 @@
+.occasion-page{background:#f6f3ea;color:#192d3e}
+.occasion-header,.occasion-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:19px}
+.occasion-hero{display:grid;grid-template-columns:1fr 1fr;min-height: min(670px,85svh);background:#133b63;color:#fffaf0}
+.occasion-copy{align-self:center;padding:clamp(36px,7vw,114px)}
+.occasion-copy :is(.kicker,h1),.occasion-book h2{color:inherit}
+.occasion-copy h1{font-size:clamp(44px,6.2vw,104px);font-style:italic;font-weight:540;line-height:.92}
+.occasion-copy p:not(.kicker){margin-block:23px;max-width:40ch}
+.occasion-hero figure{min-width:0;position:relative;background:#213d49}
+.occasion-hero img{width:100%;height:100%;position:absolute;object-fit:cover}
+.occasion-details{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(25px,7vw,95px);align-items:center;padding-block:clamp(50px,10vw,135px)}
+.occasion-details p,.occasion-book p{max-width:60ch;margin-block:18px}
+.occasion-details ul{padding:0;list-style:none;border-top:1px solid #92a2ac}
+.occasion-details li{padding:14px 0;border-bottom:1px solid #92a2ac;font-weight:750}
+.occasion-book{background:#163756;color:#fffaf0;padding-block:clamp(40px,8vw,100px)}
+.occasion-book .under{margin-inline-start:20px}
+.occasion-footer a{text-underline-offset:4px}
+@media(max-width:760px){.occasion-hero,.occasion-details{grid-template-columns:1fr}.occasion-hero figure{aspect-ratio:1.42}.occasion-copy{padding:40px 22px}.occasion-book .under{margin-inline-start:12px}}

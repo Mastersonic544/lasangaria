@@ -1,3 +1,4 @@
+import {pageMetadata, serviceData, occasions, safeJsonLd} from '@/lib/seo';
 import {BookingDialog} from '@/components/BookingDialog';
 import {Hero, DrinkImage} from '@/components/Hero';
 import {Gallery, Photo, Film, Reveal, type Asset} from '@/components/Media';
@@ -12,10 +13,11 @@ const photos = media.filter(asset => asset.type === 'image' && asset.alt);
 const films = media.filter(asset => asset.type === 'video');
 const servicePhoto = photos.find(asset => asset.role === 'stand') ?? photos[2];
 
+export const metadata = pageMetadata('/', 'Bar mobile à cocktails sans alcool en Tunisie | La Sangria', 'La Sangria installe son bar mobile et sert des cocktails sans alcool sur place pour vos mariages, anniversaires et événements de clubs universitaires en Tunisie.');
+
 export default function Home(){
-  const schema = {'@context':'https://schema.org','@type':'Service',name:'La Sangria',serviceType:'Bar mobile à cocktails sans alcool pour événements',provider:{'@type':'Organization',name:'La Sangria',telephone:brand.phone,sameAs:[brand.instagram]}};
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replaceAll('<','\\u003c')}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:safeJsonLd(serviceData())}}/>
     <Reveal/>
     <BookingDialog enabled={liveReady()}/>
     <a className="skip" href="#main">Aller au contenu</a>
@@ -32,7 +34,7 @@ export default function Home(){
           <h2>Un bar mobile<br/>pour vos événements</h2>
           <p>Nous installons le bar sur le lieu de votre événement. Notre équipe prépare et sert les cocktails sur place, sans alcool, pour tous vos invités.</p>
           <ul className="event-list">{brand.events.map(item => <li key={item}>{item}</li>)}</ul>
-          <div className="availability"><h3>Disponibilités</h3><p>{brand.availability}</p></div>
+          <div className="availability"><h2>Disponibilités</h2><p>{brand.availability}</p></div>
         </div>
         {servicePhoto && <figure className="service-photo" data-scroll-reveal="image"><Photo asset={servicePhoto} sizes="(max-width: 760px) 90vw, 42vw"/></figure>}
       </section>
@@ -61,7 +63,7 @@ export default function Home(){
             <a className="btn brand-button" href="/reservation">Demander une réservation</a>
           </div>
           <div className="faq" data-scroll-reveal="image">
-            <h3>Questions fréquentes</h3>
+            <h2>Questions fréquentes</h2>
             {faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
           </div>
         </div>
@@ -69,7 +71,7 @@ export default function Home(){
     </main>
     <footer className="wrap public-footer">
       <a href="/" aria-label="La Sangria, accueil"><img src={brand.logo} alt="" width={134} height={59}/></a>
-      <a href="/confidentialite">Confidentialité</a>
+      <nav aria-label="Occasions et informations">{occasions.map(item => <a key={item.path} href={item.path}>{item.label}</a>)}<a href="/confidentialite">Confidentialité</a></nav>
     </footer>
   </>;
 }

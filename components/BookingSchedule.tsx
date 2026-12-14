@@ -30,7 +30,7 @@ export function BookingSchedule({value, onChange, error}:{value:Form;onChange:(v
       </div>
     </div>
     <div className="schedule-time">
-      <h3>Horaires souhaités</h3>
+      <h2>Horaires souhaités</h2>
       <label>Heure de début<input type="time" required value={value.start} onInput={e => onChange({...value,start:e.currentTarget.value})}/></label>
       <label>Heure de fin<input type="time" required value={value.end} onInput={e => onChange({...value,end:e.currentTarget.value})}/></label>
       <label className="check"><input type="checkbox" checked={value.nextDay} onChange={e => onChange({...value,nextDay:e.target.checked})}/> La fin est le lendemain</label>
