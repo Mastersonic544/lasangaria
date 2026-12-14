@@ -5,8 +5,15 @@ import {productionOrigin} from '@/lib/site';
 export const occasions = [
   {
     path:'/mariages', label:'Mariages', footerLabel:'Bar mobile pour mariages',
-    title:'Bar mobile sans alcool pour mariage en Tunisie',
-    description:'Un bar à mocktails préparés sur place pour votre mariage en Tunisie. Indiquez la date, le lieu et le nombre d’invités à La Sangria.',
+    title:'Bar à cocktails sans alcool pour mariage en Tunisie',
+    description:'Un bar mobile et des mocktails préparés sur place pour votre mariage en Tunisie. Demandez un devis à La Sangria.',
+    lastModified:'2026-12-14',
+    booking:{title:'Demander un devis pour votre mariage',action:'Demander un devis mariage'},
+    questions:[
+      ['Que comprend le bar mobile pour votre mariage ?', 'L’équipe apporte et installe le bar sur le lieu de réception. Elle prépare et sert les cocktails sans alcool pendant le créneau convenu. Pour valider l’installation, indiquez-nous les conditions d’accès de la salle ou du lieu.'],
+      ['Que faut-il préciser pour obtenir un devis ?', 'Indiquez la date, la ville, le nom du lieu si vous le connaissez, le nombre approximatif d’invités et les horaires souhaités. Ces informations nous servent à confirmer le déplacement, la disponibilité et le tarif.'],
+      ['Peut-on prévoir le bar seulement pour l’accueil ?', 'Précisez le moment où vous souhaitez le bar, par exemple à l’arrivée des invités, au vin d’honneur ou pendant la réception. L’équipe vous confirme le créneau possible avant tout engagement.'],
+    ],
     image:{"path": "/media/images/whatsapp-image-2026-12-11-at-8-50-56-pm-11-a6a453ede1ed-960.webp", "width": 960, "height": 1280, "bytes": 68192},
     imageAlt:"Vue du dessus d’un cocktail mousseux parsemé de pétales pourpres",
     intro:'Un bar à cocktails sans alcool sur le lieu de votre mariage. Notre équipe installe le bar, prépare les boissons et assure le service pendant le créneau convenu.',

@@ -33,8 +33,11 @@ export default async function Occasion({params}:Props){
         <div><h2>{item.details}</h2><p>{item.body}</p></div>
         <div><ul>{item.checklist.map(line=><li key={line}>{line}</li>)}</ul></div>
       </section>
+      {'questions' in item && <section className="occasion-questions wrap" aria-label="Questions sur le bar mobile pour mariage">
+        {item.questions.map(([question,answer]) => <div key={question}><h2>{question}</h2><p>{answer}</p></div>)}
+      </section>}
       <section className="occasion-book">
-        <div className="wrap"><h2>Demander une disponibilité</h2><p>{item.form}</p><a className="btn brand-button" href="/reservation">Ouvrir le formulaire</a><a className="under" href={brand.whatsapp}>Écrire sur WhatsApp</a></div>
+        <div className="wrap"><h2>{'booking' in item ? item.booking.title : 'Demander une disponibilité'}</h2><p>{item.form}</p><a className="btn brand-button" href="/reservation">{'booking' in item ? item.booking.action : 'Ouvrir le formulaire'}</a><a className="under" href={brand.whatsapp}>Écrire sur WhatsApp</a></div>
       </section>
     </main>
     <footer className="occasion-footer wrap"><a href="/">La Sangria</a><a href="/confidentialite">Confidentialité</a></footer>
